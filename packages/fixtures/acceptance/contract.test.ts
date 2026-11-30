@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { contests, graphState } from '@sagas/contracts';
+import { graphState, pointsAt } from '@sagas/contracts';
 import { ACCEPTANCE_CRITERIA, loadAllStates, loadSiteState } from './index';
 
 const states = loadAllStates();
@@ -65,7 +65,7 @@ describe('fixtures satisfy the contract', () => {
             const dispute = state.claims.find((x) => x.claim.id === d.claimId)?.claim;
             expect(dispute?.target.claimId).toBe(c.claim.id);
             expect(dispute?.relation).toBe('dispute');
-            expect(contests(dispute!, es.detail.excerpt)).toBe(true);
+            expect(pointsAt(dispute!, es.detail.excerpt)).toBe(true);
           }
         }
       }
@@ -128,6 +128,18 @@ describe('acceptance criteria point at data that exhibits them', () => {
     for (const state of states) {
       for (const r of state.records) {
         expect(r.media.length > 0 || Boolean(r.text?.trim()) || r.link !== undefined, `${r.id} has none`).toBe(true);
+      }
+    }
+  });
+
+  it('every score is its terms added up (contract 2.7.2)', () => {
+    const total = (terms: { value: number }[]) => terms.reduce((s, t) => s + t.value, 0);
+    for (const state of states) {
+      for (const c of state.claims) {
+        expect(c.score.score, `${c.claim.id}`).toBeCloseTo(total(c.score.terms), 9);
+        for (const d of c.score.details) {
+          expect(d.score, `${c.claim.id} ${d.detailId}`).toBeCloseTo(total(d.terms), 9);
+        }
       }
     }
   });
