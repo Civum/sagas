@@ -291,8 +291,9 @@ instead of inside the request. This is the other kind of queue in this project: 
 
 ### R1 · Your first release
 
-**Status:** Ready. It's a stretch goal for your layer: if the pull request is open by the end of
-Wednesday 2 December, your screens can be on the site before your semester ends.
+**Status:** Ready, and due by the end of Wednesday 2 December. Your app goes upstream as it is,
+however unfinished. Refining it after the release is a stretch goal, and your course work comes
+first.
 
 **Goal.** Your app goes upstream as it is, so the site can bring in your screens and the experience
 layer can call your API. `docs/WORKING-TOGETHER.md` ("Releases at the end of the semester") has the
