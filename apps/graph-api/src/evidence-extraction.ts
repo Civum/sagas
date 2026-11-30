@@ -15,6 +15,10 @@ export type ExtractedKind = Exclude<ClaimReference["kind"], "record">;
 interface Pattern {
   kind: ExtractedKind;
   regex: RegExp;
+  // drop leading words like "The" from the match
+  trim?: boolean;
+  // the match is a single word, kept only when it can be a name
+  name?: boolean;
 }
 
 // A match before overlaps are settled. Positions are characters in the text.
@@ -53,6 +57,12 @@ const TITLE = String.raw`(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Rev\.?|Fr\.?|Sister|Br
 
 // one word of a person's name, allowing "O'Neil" and "Smith-Jones"
 const PERSON_WORD = String.raw`[A-Z][a-z'’-]+`;
+
+// a verb after a bare name that makes it a person: "Sally bought"
+const VERB = String.raw`(?:[a-z]+ed|bought|said|says|told|tells|ran|runs|owns|works|lives|went|came|made|took|kept|built|knew|wrote|sold|left|died|grew)`;
+
+// a capitalized word in the middle of a sentence, not right after . ! or ?
+const MID_SENTENCE = String.raw`(?<=[^.!?\s]\s+)`;
 
 // order does not matter, overlaps are settled afterward, longest first
 const PATTERNS: Pattern[] = [
@@ -122,6 +132,23 @@ const PATTERNS: Pattern[] = [
   {
     kind: "place",
     regex: new RegExp(String.raw`\b(?:${NAME}\s+){1,3}${STREET}(?![\w])`, "g"),
+    trim: true,
+  },
+  // "the corner shop", but not "Which corner shop?"
+  {
+    kind: "place",
+    regex: /(?<=\bthe\s)corner (?:shop|store|market|grocery)\b/g,
+  },
+  // "FERRIS GROCERY": two or more words in capitals, like a sign
+  { kind: "place", regex: /\b[A-Z]{2,}(?:\s+[A-Z]{2,})+\b/g },
+  // "Hays" in "She says Hays, not Hayes": a name no other pattern claims
+  {
+    kind: "place",
+    regex: new RegExp(
+      String.raw`${MID_SENTENCE}\b[A-Z][a-z'’]+\b(?!\s+${VERB}\b)`,
+      "g",
+    ),
+    name: true,
   },
   // "Mr. Ferris", "Aunt Rose Delgado"
   {
@@ -131,6 +158,14 @@ const PATTERNS: Pattern[] = [
       "g",
     ),
   },
+  // "The Hendersons": a family
+  { kind: "person", regex: /\b[Tt]he\s+[A-Z][a-z]*[a-rt-z]s\b/g },
+  // "Sally" in "Sally bought a hat": a name followed by a verb
+  {
+    kind: "person",
+    regex: new RegExp(String.raw`\b${PERSON_WORD}(?=\s+${VERB}\b)`, "g"),
+    name: true,
+  },
 ];
 
 // capitalized words that sit in front of a place name without being part of it
@@ -139,6 +174,21 @@ const LEADING_NOT_PART_OF_PLACE = new Set(
     " ",
   ),
 );
+
+// capitalized words that are never a name on their own
+const NOT_A_NAME = new Set([
+  ...LEADING_NOT_PART_OF_PLACE,
+  ..."Which What Who Whom Whose Where When Why How There Here Then So But And Or If Yes No Not".split(
+    " ",
+  ),
+  ..."Mr Mrs Ms Miss Dr Rev Fr Sister Brother Aunt Uncle Grandma Grandpa".split(
+    " ",
+  ),
+  ..."January February March April May June July August September October November December".split(
+    " ",
+  ),
+  ..."Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" "),
+]);
 
 // Extraction ------------------------------------------------------------
 
@@ -173,14 +223,17 @@ function widenDate(text: string, date: Candidate): Candidate {
 function candidates(text: string): Candidate[] {
   const found: Candidate[] = [];
 
-  for (const { kind, regex } of PATTERNS) {
+  for (const { kind, regex, trim, name } of PATTERNS) {
     for (const match of text.matchAll(regex)) {
       const start = match.index;
       const end = start + match[0].length;
       const candidate: Candidate = { kind, start, end };
 
+      // a single word is only kept when it can be a name
+      if (name && NOT_A_NAME.has(match[0])) continue;
+
       // a place may lose leading words, or be dropped entirely
-      if (kind === "place") {
+      if (trim) {
         const place = trimPlace(text, candidate);
         if (place) found.push(place);
         continue;
