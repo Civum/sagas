@@ -142,9 +142,10 @@ graph.
 - Its `similarity` compares two texts by the longest common subsequence of their words, divided by
   the length of the shorter one.
 - It walks the graph with `detailsOf`, `repliesTo` and `pointsAt`.
-- It returns a result for every claim and every detail in the contract's shape: whether a detail
-  is contested, the claims that point at it, and their evidence. The scores are placeholders for
-  now.
+- It returns a result for every claim and every detail in the contract's shape: the claims that
+  point at each detail, and their evidence. The scores are placeholders for now. Contract 2.8.0
+  removed `contested` from that shape, so you can delete the line in `Scorer-2.6.ts` that sets
+  it.
 - `Scorer.test.ts` runs every rule against it.
 
 Its next step is S2, which moves it into `apps/graph-api/src/scorer.ts`.
@@ -238,8 +239,9 @@ for far less than an independent branch.
 
 **Status:** Later
 
-**Goal.** The scorer never reports a disputed detail as settled, and disputes
-alone never sink a supported detail below one nobody supports.
+**Goal.** Disputes alone never sink a supported detail below one nobody supports. The
+scorer doesn't label a detail as disputed, because the disputes that point at it already
+say so (contract 2.8.0).
 
 **Done when** the rules under "disputes" pass.
 

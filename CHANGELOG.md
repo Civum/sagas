@@ -41,6 +41,40 @@ it. This is the most useful field in the entry.
 
 ---
 
+## v2.8.0 — 2026-11-29
+
+**Affects:** intelligence layer, experience layer
+
+**What:** `detailScore` no longer has `contested`. The contract's `contests` helper is gone.
+`pointsAt`, from `@sagas/contracts` and `@sagas/fixtures/scoring`, replaces it. Unlike `contests`,
+it doesn't check the relation, so keep the disputes first, as `apps/graph-api/src/walk.ts` now
+does. A dispute is now listed on a detail only when it points at exactly those words. A dispute of
+the whole claim, or of a longer excerpt, is no longer listed on the details inside it. That applies
+to `detailScore.claimIds`, to `detailStatus.disputes` in the fixture states, to the stand-in scorer
+and to the graph mock. A dispute of the whole claim is still in the claim's own `disputes`, and
+it's the one there that no detail lists. The scoring rules check `claimIds` in place of
+`contested`. A new rule, "leaves the details inside a longer excerpt alone when someone replies to
+it", replaces the placeholder that asked whether a reply to "opened in 1948" supports "1948". It
+doesn't, and the open question about it in `docs/DESIGN-QUESTIONS.md` is gone. No fixture has a
+dispute that the new rule moves, so the states only lose the `contested` lines.
+
+**Why:** a dispute already says a detail is disputed, so the flag added nothing. A detail stands
+alone: it's the words a claim pointed at, details can overlap, and a detail doesn't know what it
+overlaps. The old rule marked a detail disputed whenever a dispute covered the whole claim or a
+longer excerpt, even though that dispute didn't point at the detail.
+
+**You need to:**
+- *intelligence layer* — list a dispute in a detail's `claimIds` only when it points at exactly
+  that detail. A dispute of the whole claim or of a longer excerpt no longer goes there, and two
+  rules under "targets" check it. If your code imports `contests`, it's gone: use
+  `relation === "dispute" && pointsAt(...)`, as `walk.ts` now does. Give a detail weight only from
+  the replies that point at exactly it. You can drop `contested` from what your scorer returns.
+- *experience layer* — if your page shows a dispute of the whole claim, read it from the claim's
+  `disputes`, because it's no longer in `detailStatuses`. If anything reads
+  `detailScore.contested` (in `claimState.score.details`), read that detail's `disputes` instead.
+  The claim's `confidence` label hasn't changed.
+- *content layer* — nothing.
+
 ## 2026-11-26 — corrections to the release steps
 
 **Affects:** all three layers
