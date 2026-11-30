@@ -75,11 +75,11 @@ we've settled its questions. A release runs when your app starts from the releas
 own tests pass. It doesn't have to be finished. The experience layer can try a release's branch
 before I merge it.
 
-**For the content layer, the site is a stretch goal.** If your release pull request is open by the
-end of Wednesday 2 December, your screens can be on the site before your semester ends. If it isn't,
-your project still stands on its own, the same as it does now. In the week of 7 December your own
-work comes first: polish, whatever your course asks of you at the end, and answering the experience layer's integration
-requests. Your fixes go in the second release.
+**For the content layer, the first release is required and refining it is the stretch goal.** Open
+your release pull request by the end of Wednesday 2 December, with your app as it is, however
+unfinished, so your screens can be on the site before your semester ends. After that your course
+work comes first: polish, whatever your course asks of you at the end, and answering the experience
+layer's integration requests. Refining the release in the second one is a stretch goal.
 
 **For the intelligence layer, the first release has your scorer in it, however unfinished.** It
 doesn't have to pass every scoring rule. Having it upstream, where the other two layers can read it
