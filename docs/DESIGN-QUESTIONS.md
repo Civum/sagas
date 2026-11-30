@@ -728,9 +728,9 @@ Open:
   against extensions around the claim, or something else.
 - Whether support weakens with each link it passes through. That overlaps "How
   do you tell whether a reply is about what it targets?".
-- How it sits with the other terms. Agreement adds almost nothing and never
-  counts as support, so a claim can't gain weight from its place in the graph
-  just because many people agreed near it.
+- How it sits with the other terms. We've already fixed one part of this for
+  every scorer: agreement ("sounds right") adds almost nothing and never counts as
+  support, and it isn't a claim in the graph, so it can't add weight here either.
 
 ## Is the unit of work a task?
 

@@ -41,6 +41,24 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-11-29 — every layer's first release is required
+
+**Affects:** content layer
+
+**What:** in `docs/WORKING-TOGETHER.md` and story R1 in `apps/capture-api/BACKLOG.md`, the content
+layer's first release is now required, like the other two layers'. Refining it in the second release
+is the stretch goal, after your course work. In `docs/DESIGN-QUESTIONS.md`, the depth question says
+which part is already fixed (agreement isn't a claim in the graph, so it adds no weight there).
+
+**Why:** a release that's upstream, however unfinished, lets the other two layers read it and build
+against it, and that's worth more than a finished one that stays on a fork.
+
+**You need to:**
+- *content layer* — open your release pull request by the end of Wednesday 2 December, with your
+  app as it is. After that, your course work comes first.
+- *intelligence layer* — nothing.
+- *experience layer* — nothing.
+
 ## v2.8.0 — 2026-11-29
 
 **Affects:** intelligence layer, experience layer
