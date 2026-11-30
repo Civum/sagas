@@ -41,6 +41,13 @@ const STREET = String.raw`(?:Street|St\.|Road|Rd\.?|Avenue|Ave\.?|Boulevard|Blvd
 // one word of a place name: capitalized ("Mill", "Fourth") or numbered ("9th")
 const NAME = String.raw`(?:[A-Z][a-z'’]+|\d{1,3}(?:st|nd|rd|th))`;
 
+// a word in front of a date that changes what it says: "around 1950", "until 1958"
+const HEDGE = String.raw`(?:around|about|circa|c\.|ca\.|approximately|roughly|before|after|by|until|till|since|early|mid|late)`;
+
+// a word after a date that changes what it says: "1956 or later"
+const AFTER_HEDGE = /^\s+or\s+(?:later|earlier|so|after|before)\b/i;
+const BEFORE_HEDGE = new RegExp(String.raw`(?<![\w.])${HEDGE}\s+$`, "i");
+
 // a person is only suggested with one of these in front
 const TITLE = String.raw`(?:Mr\.?|Mrs\.?|Ms\.?|Miss|Dr\.?|Rev\.?|Fr\.?|Sister|Brother|Aunt|Uncle|Grandma|Grandpa|Grandmother|Grandfather)`;
 
@@ -91,7 +98,7 @@ const PATTERNS: Pattern[] = [
   {
     kind: "date",
     regex: new RegExp(
-      String.raw`(?<=\bthe\s)(?:(?:early|mid|late)[\s-])?${DECADE_WORD}\b`,
+      String.raw`\bthe\s+(?:(?:early|mid|late)[\s-])?${DECADE_WORD}\b`,
       "gi",
     ),
   },
@@ -103,11 +110,11 @@ const PATTERNS: Pattern[] = [
       "g",
     ),
   },
-  // "corner of Fourth and Main": the intersection is the place.
+  // "the corner of Fourth and Main", as the docs mark it
   {
     kind: "place",
     regex: new RegExp(
-      String.raw`(?<=\bcorner of\s)${NAME}(?:\s+${NAME})?\s+and\s+${NAME}(?:\s+${NAME})?`,
+      String.raw`\b(?:[Tt]he\s+)?corner of\s+${NAME}(?:\s+${NAME})?\s+and\s+${NAME}(?:\s+${NAME})?`,
       "g",
     ),
   },
@@ -152,6 +159,16 @@ function trimPlace(text: string, place: Candidate): Candidate | undefined {
   return { ...place, start };
 }
 
+// "1950" -> "around 1950", "1956" -> "1956 or later"
+function widenDate(text: string, date: Candidate): Candidate {
+  const before = BEFORE_HEDGE.exec(text.slice(0, date.start));
+  const after = AFTER_HEDGE.exec(text.slice(date.end));
+
+  const start = before ? before.index : date.start;
+  const end = after ? date.end + after[0].length : date.end;
+  return { ...date, start, end };
+}
+
 // every match of every pattern, overlaps included
 function candidates(text: string): Candidate[] {
   const found: Candidate[] = [];
@@ -163,8 +180,19 @@ function candidates(text: string): Candidate[] {
       const candidate: Candidate = { kind, start, end };
 
       // a place may lose leading words, or be dropped entirely
-      const kept = kind === "place" ? trimPlace(text, candidate) : candidate;
-      if (kept) found.push(kept);
+      if (kind === "place") {
+        const place = trimPlace(text, candidate);
+        if (place) found.push(place);
+        continue;
+      }
+
+      // a date keeps the hedge around it
+      if (kind === "date") {
+        found.push(widenDate(text, candidate));
+        continue;
+      }
+
+      found.push(candidate);
     }
   }
 
