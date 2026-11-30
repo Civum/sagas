@@ -6,10 +6,15 @@ This is the screen somebody is looking at when they hand over something that
 matters to them: recording audio, uploading a photograph, typing up what their
 grandmother said, or adding a translation to somebody else's record.
 
-It is separate from `apps/web` on purpose. That app is the reading experience
+You build it here, separate from `apps/web`, which is the reading experience
 and belongs to another team. Reading and contributing are different problems,
-with different users in different states of mind, and merging them means two
-teams editing the same files.
+with different users in different states of mind. On the live site, the reading
+site will show your screens by importing this package, so your screens stay
+in this folder and you keep working here as usual. The experience layer does
+the importing, and adds what it needs to bring your screens in, probably a
+line in `src/index.ts` that exports your top-level component. Nobody has tried
+it yet, so if it needs anything from you, the experience layer will ask on your
+release pull request.
 
 ## Why the content layer has its own interface
 
