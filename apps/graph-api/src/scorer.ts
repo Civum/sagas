@@ -13,10 +13,44 @@
  */
 
 import type {
+  ClaimNode,
   Scorer,
   ScoringGraph,
   ScoringResult,
 } from "@sagas/fixtures/scoring";
+import { detailsOf, repliesTo } from "@sagas/fixtures/scoring";
+
+function term(
+  family: "content" | "behavior",
+  name: string,
+  value: number,
+) {
+  return { family, name, value };
+}
+
+function total(terms: { value: number }[]): number {
+  return terms.reduce((sum, item) => sum + item.value, 0);
+}
+
+/** A small history signal: fraction of this contributor's claims backed by
+ * another contributor using a different source record in this graph. */
+function trackRecord(graph: ScoringGraph, contributorId: string): number {
+  const authored = graph.claims.filter((claim) => claim.contributorId === contributorId);
+  if (authored.length === 0) return 0;
+  const corroborated = authored.filter((claim) =>
+    graph.claims.some(
+      (reply) =>
+        reply.target.claimId === claim.id &&
+        reply.contributorId !== contributorId &&
+        reply.sourceRecordId !== claim.sourceRecordId,
+    ),
+  ).length;
+  return corroborated / authored.length;
+}
+
+function evidenceIds(claims: ClaimNode[]): string[] {
+  return [...new Set(claims.flatMap((claim) => claim.evidence.map((item) => item.recordId)))];
+}
 
 export const scorer: Scorer = {
   similarity(_a: string, _b: string): number {
@@ -30,32 +64,64 @@ export const scorer: Scorer = {
     let sequenceCount = commonSequence(_aArray, _bArray, _aArray.length, _bArray.length)
     return sequenceCount / Math.min(_aArray.length, _bArray.length);
     //throw new Error("not implemented");
+
   },
 
-  score(_graph: ScoringGraph): ScoringResult {
-    //throw new Error("not implemented");
-    const _recordCount = _graph.records.length;
-    const _claimCount = _graph.claims.length;
+  score(graph: ScoringGraph): ScoringResult {
+    const claims = graph.claims.map((claim) => {
+      const replies = repliesTo(graph, claim.id);
+      const support = replies.filter((reply) => reply.relation === "extension").length;
+      const disputes = replies.filter((reply) => reply.relation === "dispute").length;
+      const authoredClaims = graph.claims.filter((item) => item.contributorId === claim.contributorId);
+      const corroboratedClaims = authoredClaims.filter((item) =>
+        graph.claims.some(
+          (reply) => reply.target.claimId === item.id &&
+            reply.contributorId !== item.contributorId &&
+            reply.sourceRecordId !== item.sourceRecordId,
+        ),
+      ).length;
+      const behaviorValue = trackRecord(graph, claim.contributorId) * 0.2;
+      const claimTerms = [
+        term("content", "supporting_claims", support * 0.1),
+        term("content", "disputing_claims", -disputes * 0.1),
+        term("content", "evidence_records", evidenceIds([claim]).length * 0.1),
+        term("behavior", "contributor_track_record", behaviorValue),
+      ];
 
-    const claims = _graph.claims;
+      const details = detailsOf(graph, claim.id).map(({ id, excerpt }) => {
+        const relevant = replies.filter((reply) =>
+          reply.target.details.length === 0 || reply.target.details.some(({ at }) =>
+            typeof at === "object" && "text" in at && at.start <= excerpt.start && at.end >= excerpt.end,
+          ),
+        );
+        const detailTerms = [
+          term("content", "supporting_claims", relevant.filter((reply) => reply.relation === "extension").length * 0.1),
+          term("content", "disputing_claims", -relevant.filter((reply) => reply.relation === "dispute").length * 0.1),
+          term("content", "evidence_records", evidenceIds(relevant).length * 0.1),
+          term("behavior", "contributor_track_record", behaviorValue),
+        ];
+        return {
+          detailId: id,
+          excerpt,
+          score: total(detailTerms),
+          terms: detailTerms,
+          contested: false, //could implement a contested detail in the future as a stretch goal 
+          claimIds: relevant.map((reply) => reply.id),
+          evidenceRecordIds: evidenceIds(relevant),
+        };
+      });
 
-    const result: ScoringResult = {
-      claims: [],
-      matches: []
-    };
+      return {
+        claimId: claim.id,
+        score: total(claimTerms),
+        terms: claimTerms,
+        details,
+      };
+    });
 
-
-
-    for(let i = 0; i < _claimCount; i++){
-
-    }
-
-    return result;
-
-
+    return { claims, matches: [] };
   },
 };
-
 
  // Longest Common Sequence - comparing similar strings. Next step: character by character processing. Can give similarity points a boost if two
  // words are close enough (crossed / crosses) "crosses the roads" and "crossed the road." How can we determine they're the same? - use stemmer (what we'll do for now) / make own stemmer 
