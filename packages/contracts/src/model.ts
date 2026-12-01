@@ -609,18 +609,22 @@ export const newSourceRecord = sourceRecordFields
 export type NewSourceRecord = z.infer<typeof newSourceRecord>;
 
 /**
- * The records one profile handed over together, kept whole.
+ * A profile's collection: the records it has handed over, kept together so
+ * every record can say where it came from.
  *
- * Archives judge a record partly by what it arrived with and why it was kept,
- * and pooling records by place loses that. So a place points at records and
- * never takes them over, and each record keeps its collection wherever it's
- * shown.
+ * Archives judge a record partly by where it came from, and pooling records by
+ * place loses that. So a place points at records and never takes them over, and
+ * each record keeps its collection wherever it's shown.
  *
  * A collection belongs to a profile, which can be a guest, and never to a named
  * person. It records what a profile did and says nothing about who they are.
- * What else a collection carries (who originally made or gathered the records,
- * why they were kept) is open; for now that lives in the contributor's own
- * words in `note`. See DESIGN-QUESTIONS, "What does a collection carry?".
+ *
+ * Not in the contract yet: a collection is per profile, a copy of someone else's
+ * record is marked as a copy and keeps its origin, and related media (the same
+ * file at several places, a clip of a longer recording) are linked, with
+ * `parent` saying which came from which. Until then, the shape below is
+ * unchanged. Contract 2.4.0 to 2.7.0 described a collection as one hand-over,
+ * which was wrong.
  */
 export const collection = z.object({
   id: z.string(),
@@ -818,20 +822,14 @@ export const claimReply = z.discriminatedUnion('relation', [
 export type ClaimReply = z.infer<typeof claimReply>;
 
 /**
- * Whether a reply disputes these words of the claim it targets. It does when it's a
- * dispute of the whole claim, or when it points at these words or a longer excerpt
- * that contains them. Otherwise "1950" would read as settled while the claim it sits
- * in is disputed.
+ * Whether a reply points at exactly these words of the claim it targets. A detail's
+ * replies are the claims that point at exactly its words. A reply about a longer
+ * excerpt that contains these words, or about the whole claim, doesn't point at them.
+ * It doesn't check the relation, so to find disputes, keep the replies whose
+ * `relation` is `dispute` first.
  */
-export const contests = (
-  reply: { relation: ClaimRelation; target: ClaimTarget },
-  e: Excerpt,
-): boolean =>
-  reply.relation === 'dispute' &&
-  (reply.target.details.length === 0 ||
-    reply.target.details.some(
-      (d: TargetDetail) => isExcerpt(d.at) && d.at.start <= e.start && d.at.end >= e.end,
-    ));
+export const pointsAt = (reply: { target: ClaimTarget }, e: Excerpt): boolean =>
+  reply.target.details.some((d: TargetDetail) => isExcerpt(d.at) && sameExcerpt(d.at, e));
 
 /**
  * An excerpt of a claim that another claim points at.
@@ -842,8 +840,9 @@ export const contests = (
  * claim nothing points at has none, and neither does one only replied to as a whole.
  * Marking your own words never makes a detail.
  *
- * The same words in the same place are one detail. "1948" and "opened in 1948" are
- * two for now, and whether they should count as one is a question for later.
+ * The same words in the same place are one detail. A detail stands alone. Details can
+ * overlap, as "1948" and "opened in 1948" do, and each one is still just itself: it
+ * doesn't know what it overlaps, and a reply to one isn't a reply to the other.
  */
 export const claimDetail = z.object({
   /** Worked out from the claim and the excerpt, with `detailId`. */
@@ -1041,11 +1040,6 @@ export const detailScore = z.object({
   excerpt,
   score: z.number(),
   terms: z.array(scoreTerm),
-  /**
-   * True when a dispute points at this detail, at a stretch that contains it, or at
-   * the whole claim. A disputed detail is never reported as settled.
-   */
-  contested: z.boolean(),
   /** The claims that dispute or extend this detail. */
   claimIds: z.array(z.string()),
   /** The evidence on those claims. */
@@ -1054,10 +1048,12 @@ export const detailScore = z.object({
 export type DetailScore = z.infer<typeof detailScore>;
 
 /**
- * A claim's score: a composite of its details, its place in the graph, the
- * evidence it carries, independent support and behavior. This is the shape
- * the intelligence layer's scorer returns for each claim. Readers never see
- * the numbers. They decide what's shown first.
+ * A claim's score is its terms added up. Each term is one ingredient: its
+ * details, its place in the graph (open, see "How does a claim's place in the
+ * graph count toward its score?" in docs/DESIGN-QUESTIONS.md), the evidence it
+ * carries, independent support and behavior. This is the shape the
+ * intelligence layer's scorer returns for each claim. Readers never see the
+ * numbers. They decide what's shown first.
  */
 export const claimScore = z.object({
   claimId: z.string(),
@@ -1082,7 +1078,10 @@ export type ClaimDispute = z.infer<typeof claimDispute>;
 /** One detail of a claim, plus whatever anyone has said about it. */
 export const detailStatus = z.object({
   detail: claimDetail,
-  /** Disputes that contest this detail, including any of the whole claim. */
+  /**
+   * The disputes that point at this detail. A dispute of the whole claim is only in the
+   * claim's `disputes`: it's the one there that no detail lists.
+   */
   disputes: z.array(claimDispute),
   /** The claims that add to this detail. Extensions about the whole claim aren't listed here. */
   extensions: z.array(z.string()),

@@ -41,6 +41,165 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-11-29 — every layer's first release is required
+
+**Affects:** content layer
+
+**What:** in `docs/WORKING-TOGETHER.md` and story R1 in `apps/capture-api/BACKLOG.md`, the content
+layer's first release is now required, like the other two layers'. Refining it in the second release
+is the stretch goal, after your course work. In `docs/DESIGN-QUESTIONS.md`, the depth question says
+which part is already fixed (agreement isn't a claim in the graph, so it adds no weight there).
+
+**Why:** a release that's upstream, however unfinished, lets the other two layers read it and build
+against it, and that's worth more than a finished one that stays on a fork.
+
+**You need to:**
+- *content layer* — open your release pull request by the end of Wednesday 2 December, with your
+  app as it is. After that, your course work comes first.
+- *intelligence layer* — nothing.
+- *experience layer* — nothing.
+
+## v2.8.0 — 2026-11-29
+
+**Affects:** intelligence layer, experience layer
+
+**What:** `detailScore` no longer has `contested`. The contract's `contests` helper is gone.
+`pointsAt`, from `@sagas/contracts` and `@sagas/fixtures/scoring`, replaces it. Unlike `contests`,
+it doesn't check the relation, so keep the disputes first, as `apps/graph-api/src/walk.ts` now
+does. A dispute is now listed on a detail only when it points at exactly those words. A dispute of
+the whole claim, or of a longer excerpt, is no longer listed on the details inside it. That applies
+to `detailScore.claimIds`, to `detailStatus.disputes` in the fixture states, to the stand-in scorer
+and to the graph mock. A dispute of the whole claim is still in the claim's own `disputes`, and
+it's the one there that no detail lists. The scoring rules check `claimIds` in place of
+`contested`. A new rule, "leaves the details inside a longer excerpt alone when someone replies to
+it", replaces the placeholder that asked whether a reply to "opened in 1948" supports "1948". It
+doesn't, and the open question about it in `docs/DESIGN-QUESTIONS.md` is gone. No fixture has a
+dispute that the new rule moves, so the states only lose the `contested` lines.
+
+**Why:** a dispute already says a detail is disputed, so the flag added nothing. A detail stands
+alone: it's the words a claim pointed at, details can overlap, and a detail doesn't know what it
+overlaps. The old rule marked a detail disputed whenever a dispute covered the whole claim or a
+longer excerpt, even though that dispute didn't point at the detail.
+
+**You need to:**
+- *intelligence layer* — list a dispute in a detail's `claimIds` only when it points at exactly
+  that detail. A dispute of the whole claim or of a longer excerpt no longer goes there, and two
+  rules under "targets" check it. If your code imports `contests`, it's gone: use
+  `relation === "dispute" && pointsAt(...)`, as `walk.ts` now does. Give a detail weight only from
+  the replies that point at exactly it. You can drop `contested` from what your scorer returns.
+- *experience layer* — if your page shows a dispute of the whole claim, read it from the claim's
+  `disputes`, because it's no longer in `detailStatuses`. If anything reads
+  `detailScore.contested` (in `claimState.score.details`), read that detail's `disputes` instead.
+  The claim's `confidence` label hasn't changed.
+- *content layer* — nothing.
+
+## 2026-11-26 — corrections to the release steps
+
+**Affects:** all three layers
+
+**What:** "Sending a release" in `docs/GIT.md` now runs the checks in the code block, adds only
+`pnpm-lock.yaml` by hand, and has you list the staged files with `git diff --cached --stat
+upstream/main` before committing. It also covers a fork whose `main` only changes through a pull
+request, and says a release doesn't wait for a check-in to merge upstream. The `capture-api`
+README and the content layer's phase guide say that the content layer builds upload links against
+MinIO on its own machine, and the experience layer builds them against R2 on the live site. The
+`capture-web` README says what the site expects to need from that folder. In
+`docs/WORKING-TOGETHER.md`, the paragraph about switching between the mocks and the real APIs says
+who flips the switch, and the rule about Sundays says the releases don't wait for one. In
+`apps/web/README.md`, "Deploying it" has a line about sizing hosting for the traffic Sagas expects.
+`packages/mock-apis/README.md` says what nobody has checked yet. The release section now has the
+intelligence layer's first release carry its scorer however unfinished, and adds `apps/ui-api` and
+`apps/db-warmer` to the experience layer's list. The experience layer's statement of work and start
+guide say it builds the upload links on the live site.
+
+**Why:** the old steps ran `git add apps packages`, which would have staged any untracked file in
+those folders that `.gitignore` doesn't cover, such as a `.dev.vars` file with secrets in it. A
+fork whose `main` needs a pull request refuses the `git push origin main` step. The two upload
+passages read as if they disagreed.
+
+**You need to:**
+- *every layer* — use the new "Sending a release" steps for your release.
+- *content layer* — nothing else. Your upload work against MinIO is unchanged.
+- *intelligence layer* — put your scorer in `apps/graph-api` on your `main` for the first release,
+  as far as it's got.
+- *experience layer* — add `apps/ui-api` and `apps/db-warmer` to your release. The hosting line
+  matches what we agreed in your questions issue.
+
+## 2026-11-22 — releases, mock APIs, and an open question about the graph
+
+**Affects:** all three layers
+
+**What:** `docs/WORKING-TOGETHER.md` has a new section, "Releases at the end of the semester", with
+the dates and what each layer sends, and `docs/GIT.md` has "Sending a release". A new package,
+`packages/mock-apis`, stands in for the content layer's API and the intelligence layer's API until
+their releases are merged. `docs/DESIGN-QUESTIONS.md` has a new open question, "How does a claim's
+place in the graph count toward its score?", with a placeholder in the scoring rules. The
+`capture-web` and `capture-api` READMEs say who brings the contributing screens into the site and
+who builds the upload links.
+
+**Why:** the three semesters end on different days, so the layers come together early, and no
+layer has to wait for another's release to work against its routes.
+
+**You need to:**
+- *content layer* — read the release section. Your first release is a pull request by the end of
+  Wednesday 2 December.
+- *intelligence layer* — the same, and the new open question is yours.
+- *experience layer* — the same. Your backlog has the stories for mounting the mocks.
+
+## v2.7.2 — 2026-11-22
+
+**Affects:** intelligence layer, experience layer
+
+**What:** the comment on `claimScore` in `model.ts` now says a claim's score is its terms added up,
+and points at the open question about the graph. The fixtures' stand-in scorer no longer raises a
+total below 0.25 to 0.25. No fixture value changes, because no total was that low. The shape
+doesn't change.
+
+**Why:** a score you can check by adding up its terms is easier to explain and to trust, and the
+glossary in `apps/graph-api/BACKLOG.md` already said so.
+
+**You need to:**
+- *intelligence layer* — make your scorer's `score` the sum of its `terms`, if it isn't already.
+- *experience layer* — nothing.
+- *content layer* — nothing.
+
+## 2026-11-15 — stories for places and requests, a glossary, and the brand
+
+**Affects:** content layer · intelligence layer · experience layer
+
+**What:**
+- `apps/capture-api/BACKLOG.md` gains C11 to C14 (dropping a pin to create a place, finding a
+  place or adding it, the sites API, and adding records to a place) and C7 to C10 (queues of
+  transcription and translation requests, a screen for working a request, and processing uploads
+  in the background).
+- `apps/graph-api/BACKLOG.md` gains a glossary of the project's words in plain English, and S16,
+  a test that the example graphs are valid.
+- `packages/brand/` holds the Sagas logo, colours and favicons, with a README on using them.
+
+**Why:** each layer needed its next work written down plainly, and the teams asked for a logo,
+colours and a font.
+
+**You need to:** nothing yet. Pull upstream when you start a new story, and use
+`packages/brand/` wherever you show the name.
+
+## v2.7.1 — 2026-11-15
+
+**Affects:** content layer
+
+**What:** the comment on `collection` in `model.ts` said a collection is the records one profile
+handed over together. That was wrong. A collection is a profile's records, kept together so every
+record can say where it came from. The shape doesn't change. The comment now also says what's
+coming and isn't in the contract yet: one collection per profile, copies marked as copies, and
+links between related media.
+
+**Why:** the old comment described the model wrongly, and the code is what you build from.
+
+**You need to:**
+- *content layer* — nothing now. If your code treats a collection as one upload session, keep it
+  working for now, and don't build further on that idea.
+- *intelligence layer* — nothing.
+- *experience layer* — nothing.
+
 ## v2.7.0 — 2026-11-05
 
 **Affects:** experience layer
@@ -61,6 +220,60 @@ model doesn't. The sponsor decided this on 5 November.
   moves the read model to answering by time.
 - *intelligence layer* — nothing. The scoring graph already uses `asOf`.
 - *content layer* — nothing.
+
+## 2026-11-12 — a handoff story for every layer
+
+**Affects:** content layer · intelligence layer · experience layer
+
+**What:** each layer's backlog gains H1, a handoff note in your app's folder: what you finished,
+what you started and where it stopped, what nobody started, how to run it, and anything the next
+team should know.
+
+**Why:** whoever picks up your work in spring starts from your note instead of from scratch.
+
+**You need to:** nothing yet. It's for the end of the semester.
+
+## 2026-11-09 — terms `provisional-0.2`
+
+**Affects:** content layer · experience layer
+
+**What:** `docs/TERMS.md` is now version `provisional-0.2`. "What we keep about you" says that
+if someone marks contributions as they read ("sounds right", "don't know" or "don't care"), Sagas
+keeps those choices with their profile, to suggest what to show them next.
+
+**Why:** passovers are kept with a profile, and the terms didn't say so.
+
+**You need to:**
+- *content layer* — show `provisional-0.2` where your terms screen shows a version, and store it
+  as `termsVersion` on new records. Records made under `provisional-0.1` keep that version.
+- *experience layer* — nothing beyond your terms page (De12) showing the current file.
+
+## 2026-11-08 — stories for the minimum scorer
+
+**Affects:** intelligence layer
+
+**What:** `apps/graph-api/BACKLOG.md` gains a table of the eight things the scorer does this
+semester, the stories for each and where each stands, and six new stories: S10 stores claims, S11 is a plain screen for writing
+them, S12 explains a score, S13 runs on the examples and the first real place, S14 scores live
+with `POST /score`, and S15 lets the experience layer call the scorer.
+
+**Why:** the minimum scorer was a list in an email. As stories, each of you can pick one and see
+what done looks like.
+
+**You need to:** nothing before Monday. We'll go through them together at the meeting.
+
+## 2026-11-08 — neighbourhood boundaries
+
+**Affects:** experience layer · content layer
+
+**What:** `packages/fixtures/geo/` holds the city's neighbourhood boundaries as GeoJSON, with a
+README saying where they come from, how to credit them, and how to refresh them. Every fixture
+site falls inside one of them.
+
+**Why:** the map's shapes (M6) need them, and so does anything that places a point within a
+neighbourhood. Keeping one copy upstream means every team works from the same boundaries.
+
+**You need to:** nothing yet. Pull upstream when a story needs the boundaries.
 
 ## 2026-11-05 — stories for references and the terms screen, and two placeholder rules
 
