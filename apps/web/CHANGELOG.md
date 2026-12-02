@@ -15,6 +15,9 @@ conflict on a later pull.
 
 - What works now, in a sentence a visitor would understand. (#pull request number, who)
 ```
+## 2026-12-1
+
+- N4–N5: Records link to their collections, and the narrative graph reading is documented. (#80, Canon)
 
 ## 2026-11-25
 
