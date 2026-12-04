@@ -5,7 +5,7 @@ import { useId, useRef } from 'react';
 import type { SiteListEntry } from './siteDiscovery';
 import { isSameTabActivation } from './discoveryHistory';
 import { siteHref, usableCoordinates } from './siteDiscovery';
-import { integrityTreatments, siteIconClass } from './SiteIcon';
+import { integrityTreatments, siteIconClass, siteIllustration } from './SiteIcon';
 
 function PlacesList({
   sites,
@@ -13,9 +13,14 @@ function PlacesList({
   onSiteActivate,
 }: Pick<MapUnavailableProps, 'sites' | 'selectedSlug' | 'onSiteActivate'>) {
   return (
-    <ul className="divide-y divide-neutral-200">
+    <ul className="divide-y divide-brand-ink/25">
       {sites.map(({ site, integrityLabel, integrityInvitation }) => {
-        const aliases = (site.aka ?? []).filter(Boolean).slice(0, 3).join(', ');
+        const neighbourhood =
+          site.neighbourhood?.name ?? 'Neighbourhood unavailable';
+        const aliases = (site.aka ?? [])
+          .filter((alias) => alias && alias.toLowerCase() !== site.name.toLowerCase())
+          .slice(0, 3)
+          .join(', ');
 
         return (
           <li key={site.id} className="py-3">
@@ -29,33 +34,35 @@ function PlacesList({
                 if (isSameTabActivation(event.nativeEvent))
                   onSiteActivate(site.slug);
               }}
-              className="group flex items-start gap-3 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-700"
+              className="group flex items-start gap-3 min-h-11 rounded aria-[current=true]:bg-brand-ink/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink"
             >
               <span
                 aria-hidden="true"
                 className={siteIconClass(integrityLabel)}
-                data-integrity-symbol={
-                  integrityTreatments[integrityLabel]?.symbol ?? 'W'
-                }
+                data-illustration={siteIllustration(site.slug)}
+                data-integrity-symbol={integrityTreatments[integrityLabel]?.symbol}
               />
-              <span>
-                <span className="text-sm font-medium text-neutral-900 group-hover:underline">
+              <span className="min-w-0 break-words">
+                <span className="text-sm font-medium text-brand-ink group-hover:underline">
                   {site.name}
                 </span>
+                <span className="mt-0.5 block text-sm text-brand-ink">
+                  {neighbourhood}
+                </span>
                 {aliases && (
-                  <span className="mt-0.5 block text-xs text-neutral-600">
+                  <span className="mt-0.5 block text-sm text-brand-ink">
                     also called {aliases}
                   </span>
                 )}
                 {!usableCoordinates(site) && (
-                  <span className="mt-0.5 block text-xs text-neutral-600">
+                  <span className="mt-0.5 block text-sm text-brand-ink">
                     Location unavailable
                   </span>
                 )}
-                <span className="mt-1 block text-xs font-medium text-neutral-700">
+                <span className="mt-1 block text-xs font-medium text-brand-ink">
                   {integrityLabel}
                 </span>
-                <span className="mt-0.5 block text-[11px] text-neutral-600">
+                <span className="mt-0.5 block text-sm text-brand-ink">
                   {integrityInvitation}
                 </span>
               </span>
@@ -111,7 +118,7 @@ export function MapUnavailable({
   return (
     <div className="space-y-3">
       <label
-        className="block text-sm font-medium text-neutral-700"
+        className="block text-sm font-medium text-brand-ink"
         htmlFor={searchId}
       >
         Filter places
@@ -121,10 +128,11 @@ export function MapUnavailable({
           ref={searchRef}
           id={searchId}
           type="search"
+          data-archive-search
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Search by name or alternate name"
-          className="min-w-0 flex-1 rounded border border-neutral-500 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-700"
+          className="min-w-0 flex-1 rounded border border-brand-ink bg-brand-paper min-h-11 px-3 py-2 text-sm text-brand-ink placeholder:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink"
         />
         {query && (
           <button
@@ -133,7 +141,7 @@ export function MapUnavailable({
               onQueryChange('');
               searchRef.current?.focus();
             }}
-            className="rounded border border-neutral-500 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-neutral-700"
+            className="rounded border border-brand-ink min-h-11 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand-ink"
           >
             Clear search
           </button>
@@ -142,8 +150,8 @@ export function MapUnavailable({
 
       {/* One button that changes its label, so keyboard focus stays on it. */}
       {mapAvailable && (areaActive || onFilterToMapArea) && (
-        <div className="flex flex-wrap items-center gap-2 rounded border border-neutral-300 bg-neutral-50 px-3 py-2">
-          <p className="flex-1 text-sm text-neutral-700">
+        <div className="flex flex-wrap items-center gap-2 rounded border border-brand-ink/40 bg-brand-ink/5 px-3 py-2">
+          <p className="flex-1 text-sm text-brand-ink">
             {areaActive
               ? 'Showing places in the visible map area.'
               : 'Showing places anywhere on the map.'}
@@ -152,7 +160,7 @@ export function MapUnavailable({
           <button
             type="button"
             onClick={areaActive ? onShowAllPlaces : onFilterToMapArea}
-            className="rounded border border-neutral-500 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-neutral-700"
+            className="rounded border border-brand-ink min-h-11 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-brand-ink"
           >
             {areaActive ? 'Show all places' : 'Filter to map area'}
           </button>
@@ -160,7 +168,7 @@ export function MapUnavailable({
       )}
 
       {mainSites.length === 0 && (
-        <p role="status" className="text-sm text-neutral-600">
+        <p role="status" className="text-sm text-brand-ink">
           {emptyMessage}
         </p>
       )}
@@ -175,7 +183,7 @@ export function MapUnavailable({
           )}
           {unmappedSites.length > 0 && (
             <section>
-              <h3 className="text-sm font-medium text-neutral-700">
+              <h3 className="font-serif font-semibold text-brand-ink">
                 Places without map locations
               </h3>
               <PlacesList

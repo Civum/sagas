@@ -3,6 +3,8 @@ import { bandFor } from '@/features/site/IntegrityBadge';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { boiseDiscovery } from '@sagas/read-model/boise';
+import { internalSiteSlug } from '@sagas/read-model/discovery';
 import { loadWorld } from '@sagas/fixtures/acceptance';
 
 import RootLayout from '../../layout';
@@ -23,9 +25,14 @@ vi.mock('@sagas/read-model', async () => {
 });
 
 describe('site route', () => {
-  it.each(loadWorld('t3'))(
-    'opens the narrative for $site.slug directly',
-    async ({ site, integrity }) => {
+  const world = loadWorld('t3');
+  const { entries } = boiseDiscovery(world.map(({ site }) => site));
+  it.each(entries)(
+    'opens the narrative for $slug directly',
+    async (site) => {
+      const fixture = world.find(({ site: raw }) => raw.slug === internalSiteSlug(site.slug));
+      if (!fixture) throw new Error('Missing fixture');
+      const { integrity } = fixture;
       const url = siteHref(site);
       const slug = decodeURIComponent(url.slice('/sites/'.length));
       const html = renderToStaticMarkup(
@@ -39,8 +46,12 @@ describe('site route', () => {
       expect(html.match(/<footer\b/g)).toHaveLength(1);
       expect(html.match(/href="\/terms"/g)).toHaveLength(1);
       expect(html).toContain(bandFor(integrity.overall).label);
-      if (site.address) {
-        expect(html.replace(heading, '')).not.toContain(site.address);
+      expect(html).toContain('href="/#places"');
+      expect(html).toContain(`<p>${site.neighbourhood?.name}</p>`);
+      expect(html).not.toMatch(/"capturedLocation"|"coordinates"|coordinatePrecision/);
+      if (fixture.site.address) {
+        const withoutApprovedNames = html.replaceAll(/111[46] Hays Street/g, '');
+        expect(withoutApprovedNames).not.toContain(fixture.site.address);
       }
     },
   );

@@ -55,7 +55,7 @@ export function BackToMap() {
     <Link
       href="/#places"
       rel="noopener"
-      className="text-sm underline"
+      className="inline-flex min-h-11 items-center rounded text-sm text-brand-red underline focus-visible:ring-2 focus-visible:ring-brand-ink"
       onClick={(event) => {
         const { pathname } = window.location;
         const saved = readNarrativeVisit(pathname) ?? visit.current;

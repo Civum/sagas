@@ -11,8 +11,9 @@ const sites = [
       slug: 'corner-shop',
       name: 'Corner Shop',
       aka: ['the fronton', 'old market'],
-      coordinates: [-122.4194, 37.7749],
-      address: '72 Market Street',
+      displayCoordinates: [-122.4194, 37.7749],
+      neighbourhood: { id: 'a', name: 'San Francisco' },
+      address: '101 Market Street',
       city: 'San Francisco',
     },
     integrityLabel: 'Thin record',
@@ -25,7 +26,8 @@ const sites = [
       slug: 'river-works',
       name: 'River Works',
       aka: ['the quay'],
-      coordinates: [-122.4313, 37.8038],
+      displayCoordinates: [-122.4313, 37.8038],
+      neighbourhood: { id: 'b', name: 'Oakland' },
       address: '18 Water Lane',
       city: 'Oakland',
     },
@@ -64,6 +66,11 @@ describe('integrity icon treatments', () => {
       'Richly documented',
     );
   });
+
+  it('leaves an unknown band unclassified', () => {
+    expect(siteIconClass('Documentation level unavailable')).toContain('unclassified');
+    expect(integrityTreatments['Documentation level unavailable']).toBeUndefined();
+  });
 });
 
 describe('filterSites', () => {
@@ -100,6 +107,7 @@ describe('filterSites', () => {
     ]);
     expect(filterSites('RIVER works', sites)).toEqual([sites[1]]);
     expect(filterSites('18 water lane', sites)).toEqual([]);
+    expect(filterSites('oakland', sites)).toEqual([]);
     expect(filterSites('san francisco', sites)).toEqual([]);
   });
 });
@@ -110,7 +118,7 @@ describe('viewport filtering', () => {
   it('combines the current area with normalized partial text', () => {
     expect(filterSites('  RiVeR  ', sites, bay)).toEqual([sites[1]]);
     expect(filterSites('market', sites, bay)).toEqual([]);
-    expect(filterSites('  THE   quay ', sites)).toEqual([sites[1]]);
+    expect(filterSites('  THE   QUAY ', sites)).toEqual([sites[1]]);
     expect(filterSites('CORNER', sites)).toEqual([sites[0]]);
   });
 
@@ -131,7 +139,7 @@ describe('viewport filtering', () => {
   it('retains searchable places with unavailable coordinates and missing optional search data', () => {
     const entry = sites[0];
     if (!entry) throw new Error('Missing test site');
-    const site = { ...entry.site, coordinates: null, address: null, aka: null };
+    const site = { ...entry.site, displayCoordinates: null, aka: null };
 
     expect(filterSites('corner', [{ ...entry, site }], bay)).toEqual([
       { ...entry, site },

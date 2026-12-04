@@ -1,9 +1,4 @@
-import type { Site } from '@sagas/contracts';
-
-type DiscoverySite = Pick<Site, 'id' | 'slug' | 'name'> & {
-  aka?: Site['aka'] | null;
-  coordinates?: Site['coordinates'] | null;
-};
+import type { DiscoverySite } from '@sagas/read-model/discovery';
 
 export interface SiteListEntry {
   site: DiscoverySite;
@@ -24,8 +19,8 @@ export function siteHref(site: Pick<DiscoverySite, 'slug'>) {
 
 export function usableCoordinates(
   site: DiscoverySite,
-): Site['coordinates'] | undefined {
-  const coordinates = site.coordinates;
+): [number, number] | undefined {
+  const coordinates = site.displayCoordinates;
   if (!coordinates) return;
   const [longitude, latitude] = coordinates;
   if (
@@ -40,7 +35,7 @@ export function usableCoordinates(
 }
 
 function inViewport(
-  [longitude, latitude]: Site['coordinates'],
+  [longitude, latitude]: [number, number],
   viewport: Viewport,
 ) {
   const { west, east, south, north } = viewport;

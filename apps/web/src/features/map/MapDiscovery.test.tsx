@@ -9,12 +9,17 @@ import type { Viewport } from './siteDiscovery';
 import { BackToMap } from './BackToMap';
 import { readDiscoveryVisit, stageDiscoveryVisit } from './discoveryHistory';
 import { MapDiscovery } from './MapDiscovery';
-import { summariseSite } from './MapView';
+import { boiseBounds, neighbourhoodBoundaries } from '@sagas/read-model/boise';
+import { summariseSites } from './MapView';
 
 const mapbox = vi.hoisted(() => ({
   construct: vi.fn(),
+  extend: vi.fn(),
   setLngLat: vi.fn(),
   jumpTo: vi.fn(),
+  addSource: vi.fn(),
+  addLayer: vi.fn(),
+  getSource: vi.fn(),
   handlers: new Map<string, () => void>(),
   viewport: { west: -180, east: 180, south: -90, north: 90 },
 }));
@@ -23,7 +28,8 @@ vi.mock('mapbox-gl', () => ({
   default: {
     LngLatBounds: class {
       empty = true;
-      extend() {
+      extend(coordinates: [number, number]) {
+        mapbox.extend(coordinates);
         this.empty = false;
       }
       isEmpty() {
@@ -33,8 +39,9 @@ vi.mock('mapbox-gl', () => ({
     Map: class {
       container: HTMLElement;
       constructor(options: { container: HTMLElement }) {
+        const { container } = options;
         mapbox.construct(options);
-        this.container = options.container;
+        this.container = container;
       }
       on(event: string, callback: () => void) {
         mapbox.handlers.set(event, callback);
@@ -42,6 +49,10 @@ vi.mock('mapbox-gl', () => ({
       once(event: string, callback: () => void) {
         this.on(event, callback);
       }
+      addSource = mapbox.addSource;
+      addLayer = mapbox.addLayer;
+      getSource = mapbox.getSource;
+      getStyle() { return { layers: [{ id: 'labels', type: 'symbol' }] }; }
       isStyleLoaded() {
         return false;
       }
@@ -114,9 +125,7 @@ vi.mock('mapbox-gl', () => ({
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-const sites = loadWorld('t3').map(({ site, integrity }) =>
-  summariseSite(site, integrity),
-);
+const sites = summariseSites(loadWorld('t3'));
 const first = sites.find(({ site }) => site.slug === 'corner-shop');
 if (!first) throw new Error('Missing Corner Shop fixture');
 
@@ -141,7 +150,7 @@ afterEach(() => {
 });
 
 function show(token?: string, entries = sites) {
-  act(() => root.render(<MapDiscovery sites={entries} token={token} />));
+  act(() => root.render(<MapDiscovery sites={entries} bounds={boiseBounds} boundaries={neighbourhoodBoundaries} token={token} />));
 }
 
 function search(query: string, field: 'map' | 'archive' = 'archive') {
@@ -212,7 +221,7 @@ describe('map discovery', () => {
     window.history.replaceState(null, '', '/#places');
     act(() => root.render(
       <StrictMode>
-        <MapDiscovery sites={sites} token="test-token" />
+        <MapDiscovery sites={sites} bounds={boiseBounds} boundaries={neighbourhoodBoundaries} token="test-token" />
       </StrictMode>,
     ));
 
@@ -468,7 +477,7 @@ describe('map discovery', () => {
     expect(back).not.toHaveBeenCalled();
   });
   it('suggests addresses, drops a result pin, and keeps nearby archive pins available', async () => {
-    const coordinates = first.site.coordinates;
+    const coordinates = first.site.displayCoordinates;
     if (!coordinates) throw new Error('Missing Corner Shop coordinates');
     vi.useFakeTimers();
     const fetchMock = vi
@@ -496,7 +505,9 @@ describe('map discovery', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ suggestions: [] })));
     vi.stubGlobal('fetch', fetchMock);
     show('test-token');
-    search('freight depot');
+    move({ west: -116.3, east: -116.1, south: 43.5, north: 43.7 });
+    const beforeSearch = { center: [-116.2, 43.6], zoom: 14, bearing: 25, pitch: 30 };
+    const archiveInput = search('freight depot');
     const input = search('main st', 'map');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(300);
@@ -517,6 +528,7 @@ describe('map discovery', () => {
       ([url]) => new URL(String(url)),
     );
     expect(requestUrls[0]?.searchParams.get('q')).toBe('main st');
+    expect(requestUrls[0]?.searchParams.get('bbox')).toBe(boiseBounds.flat().join(','));
     expect(requestUrls[1]?.pathname).toBe(
       '/search/searchbox/v1/retrieve/address-id',
     );
@@ -532,6 +544,9 @@ describe('map discovery', () => {
         '[role="img"][aria-label="Map search result: Main Street"]',
       ),
     ).not.toBeNull();
+    expect(archiveInput.value).toBe('freight depot');
+    expect(pinned().some((pin) => pin.pathname === '/sites/corner-shop')).toBe(false);
+    search('');
     expect(
       pinned().some((pin) => pin.getAttribute('href') === '/sites/corner-shop'),
     ).toBe(true);
@@ -553,6 +568,22 @@ describe('map discovery', () => {
     const site = page.querySelector<HTMLAnchorElement>('nav a');
     if (!site) throw new Error('Missing site link');
     activate(site);
+    expect(readDiscoveryVisit()?.camera).toMatchObject({
+      ...beforeSearch,
+      center: [
+        expect.closeTo(-116.2),
+        expect.closeTo(43.6),
+      ],
+    });
+    const pageshow = new Event('pageshow');
+    Object.defineProperty(pageshow, 'persisted', { value: true });
+    act(() => { window.dispatchEvent(pageshow); });
+    expect(page.querySelector('[aria-label^="Map search result:"]')).toBeNull();
+    expect(mapbox.jumpTo).toHaveBeenLastCalledWith(expect.objectContaining({
+      zoom: beforeSearch.zoom,
+      bearing: beforeSearch.bearing,
+      pitch: beforeSearch.pitch,
+    }));
     window.history.pushState(null, '', site.href);
     mountNarrative();
     const back = page.querySelector('a');
@@ -561,6 +592,11 @@ describe('map discovery', () => {
     window.history.pushState(null, '', back.href);
     remount('test-token');
     expect(page.querySelector('[aria-label^="Map search result:"]')).toBeNull();
+    expect(mapbox.construct.mock.lastCall?.[0]).toMatchObject({
+      zoom: beforeSearch.zoom,
+      bearing: beforeSearch.bearing,
+      pitch: beforeSearch.pitch,
+    });
   });
 
   it('renews Mapbox sessions after explicit clearing', async () => {
@@ -652,7 +688,7 @@ describe('map discovery', () => {
   });
 
   it('retrieves a selection from the 50th suggest call with the same token', async () => {
-    const coordinates = first.site.coordinates;
+    const coordinates = first.site.displayCoordinates;
     if (!coordinates) throw new Error('Missing Corner Shop coordinates');
     vi.useFakeTimers();
     const fetchMock = vi.fn((url: string) => {
@@ -695,24 +731,61 @@ describe('map discovery', () => {
     });
   });
 
+  it('adds both boundary layers after each style load and constrains the Boise camera', () => {
+    show('test-token');
+    expect(mapbox.construct).toHaveBeenCalledWith(expect.objectContaining({
+      maxBounds: boiseBounds,
+      minZoom: 8,
+      fitBoundsOptions: { padding: 48, maxZoom: 14 },
+    }));
+    expect(mapbox.addSource).not.toHaveBeenCalled();
+    mapbox.handlers.get('style.load')?.();
+    mapbox.getSource.mockReturnValueOnce({});
+    mapbox.handlers.get('style.load')?.();
+    expect(mapbox.addSource).toHaveBeenCalledTimes(1);
+    mapbox.handlers.get('style.load')?.();
+    expect(mapbox.addSource).toHaveBeenCalledTimes(2);
+    expect(mapbox.addSource).toHaveBeenCalledWith('neighbourhoods', {
+      type: 'geojson', data: neighbourhoodBoundaries,
+    });
+    expect(mapbox.addLayer).toHaveBeenCalledWith(expect.objectContaining({ type: 'fill' }), 'labels');
+    expect(mapbox.addLayer).toHaveBeenCalledWith(expect.objectContaining({ type: 'line' }), 'labels');
+  });
+
+  it('keeps out-of-area search results from moving the map', async () => {
+    vi.useFakeTimers();
+    show('test-token');
+    vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(new Response(JSON.stringify(
+      url.includes('/suggest?')
+        ? { suggestions: [{ name: 'Out of area', mapbox_id: 'elsewhere' }] }
+        : { features: [{ geometry: { coordinates: [0, 0] } }] },
+    )))));
+    search('Elsewhere', 'map');
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    const option = [...page.querySelectorAll('button')].find((button) => button.textContent.includes('Out of area'));
+    expect(option).toBeDefined();
+    await act(async () => { option?.click(); await Promise.resolve(); });
+    expect(page.textContent).toContain('outside the Boise map area');
+    expect(mapbox.jumpTo).not.toHaveBeenCalled();
+  });
+
   it.each(['t0', 't1', 't2', 't3'] as const)(
     'fits and pins all mapped fixtures at %s',
     (state) => {
-      const entries = loadWorld(state).map(({ site, integrity }) =>
-        summariseSite(site, integrity),
-      );
+      const entries = summariseSites(loadWorld(state));
       show('test-token', entries);
       expect(pinned().map((pin) => pin.getAttribute('href'))).toEqual(listed());
       expect(pinned()).toHaveLength(entries.length);
       expect(mapbox.setLngLat.mock.calls).toEqual(
-        entries.map(({ site }) => [site.coordinates]),
+        entries.map(({ site }) => [site.displayCoordinates]),
       );
+      expect(mapbox.extend.mock.calls).toEqual(mapbox.setLngLat.mock.calls);
     },
   );
 
   it('combines search and actual map bounds without recreating the map', () => {
     show('test-token');
-    const coordinates = first.site.coordinates;
+    const coordinates = first.site.displayCoordinates;
     if (!coordinates) throw new Error('Missing Corner Shop coordinates');
     const [longitude, latitude] = coordinates;
     move({
@@ -776,7 +849,7 @@ describe('map discovery', () => {
     expect(button('Filter to map area')).toBeUndefined();
     expect(button('Show all places')).toBeUndefined();
 
-    const coordinates = first.site.coordinates;
+    const coordinates = first.site.displayCoordinates;
     if (!coordinates) throw new Error('Missing Corner Shop coordinates');
     const [longitude, latitude] = coordinates;
     move({
@@ -799,27 +872,57 @@ describe('map discovery', () => {
     expect(document.activeElement?.textContent).toBe('Show all places');
   });
 
-  it('uses the same fallback illustration and accessible integrity text on markers and list links', () => {
+  it('uses the same engraved illustration, symbol and accessible integrity text on markers and list links', () => {
     show('test-token');
     const pin = pinned().find(
       (link) => link.getAttribute('href') === '/sites/corner-shop',
     );
     const link = page.querySelector('nav a[href="/sites/corner-shop"]');
     expect(pin?.getAttribute('aria-label')).toBe(
-      `View ${first.site.name}, ${first.integrityLabel}`,
+      `View ${first.site.name}, ${first.site.neighbourhood?.name}, ${first.integrityLabel}`,
     );
     expect(pin?.className).toBe(
       link?.querySelector('[aria-hidden="true"]')?.className,
     );
+    const illustration = link?.querySelector('[aria-hidden="true"]');
+    expect(pin?.dataset.illustration).toBe('shop');
+    expect(illustration?.getAttribute('data-illustration')).toBe('shop');
+    expect(pin?.dataset.integritySymbol).toBeTruthy();
+    expect(pin?.dataset.integritySymbol).toBe(illustration?.getAttribute('data-integrity-symbol'));
     expect(link?.textContent).toContain(first.integrityLabel);
     pin?.focus();
     expect(document.activeElement).toBe(pin);
   });
 
+  it('restores the selected map area on return from a narrative', () => {
+    show('test-token');
+    const coordinates = first.site.displayCoordinates;
+    if (!coordinates) throw new Error('Missing Corner Shop coordinates');
+    const [lng, lat] = coordinates;
+    move({ west: lng - 0.01, east: lng + 0.01, south: lat - 0.01, north: lat + 0.01 });
+    const link = pinned()[0];
+    if (!link) throw new Error('Missing selected pin');
+    const visible = listed();
+    expect(visible.length).toBeLessThan(sites.length);
+    activate(link);
+    remount('test-token');
+    expect(mapbox.construct).toHaveBeenLastCalledWith(expect.objectContaining({
+      center: [lng, lat], zoom: 14, bearing: 25, pitch: 30,
+      maxBounds: boiseBounds,
+    }));
+    act(() => mapbox.handlers.get('load')?.());
+    expect(listed()).toEqual(visible);
+    expect(page.textContent).toContain('Showing places in the visible map area.');
+  });
+
   it('keeps the no-token list searchable and restores keyboard focus when cleared', () => {
     show();
     expect(mapbox.construct).not.toHaveBeenCalled();
+    expect(page.textContent).toContain(first.site.neighbourhood?.name);
+    expect(page.textContent).toContain('Neighbourhood boundaries: City of Boise');
     expect(listed()).toHaveLength(sites.length);
+    expect(page.querySelector('nav a[href="/sites/shoe-repair"]')?.textContent)
+      .toContain('Thin record');
     const input = search('unspecified place');
     expect(input.labels?.[0]?.textContent).toBe('Filter places');
     expect(page.textContent).toContain('No places match that search.');
@@ -832,8 +935,25 @@ describe('map discovery', () => {
     expect(listed()).toHaveLength(sites.length);
   });
 
+  it('keeps the full name and invitation available for a thin place record', () => {
+    const name = 'The community meeting hall and neighbourhood archive reading room';
+    const thin = {
+      ...first,
+      site: { ...first.site, name },
+      integrityLabel: 'Thin record',
+      integrityInvitation: 'A few claims, mostly from one person. More would help.',
+    };
+    show(undefined, [thin]);
+    search('archive reading room');
+    const link = page.querySelector<HTMLAnchorElement>('nav a');
+    expect(link?.textContent).toContain(name);
+    expect(link?.textContent).toContain(thin.integrityLabel);
+    expect(link?.textContent).toContain(thin.integrityInvitation);
+    expect(page.querySelector('[role="alert"], [role="status"]')).toBeNull();
+  });
+
   it('keeps places with unavailable locations discoverable outside the map results', () => {
-    const site = { ...first.site, coordinates: null };
+    const site = { ...first.site, displayCoordinates: null };
     show(
       'test-token',
       sites.map((entry) => (entry === first ? { ...first, site } : entry)),
