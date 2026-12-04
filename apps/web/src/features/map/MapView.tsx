@@ -12,7 +12,13 @@ export function summariseSite(
 ): SiteListEntry {
   const band = bandFor(integrity.overall);
   return {
-    site,
+    site: {
+      id: site.id,
+      slug: site.slug,
+      name: site.name,
+      aka: site.aka,
+      coordinates: site.coordinates,
+    },
     integrityLabel: band.label,
     integrityInvitation: band.invitation,
   };
