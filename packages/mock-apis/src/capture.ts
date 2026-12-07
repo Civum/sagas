@@ -356,12 +356,11 @@ function readBounds(params: URLSearchParams): { box?: Box } | { error: string } 
 }
 
 /** A fixture media file's bytes, or undefined when there's no file or no file system to read. */
-async function readFixtureMedia(storageKey: string): Promise<Uint8Array | undefined> {
+async function readFixtureMedia(storageKey: string): Promise<ArrayBuffer | undefined> {
   try {
     const { readFile } = await import('node:fs/promises');
-    return new Uint8Array(
-      await readFile(new URL(`../../fixtures/media/${storageKey}`, import.meta.url)),
-    );
+    const bytes = await readFile(new URL(`../../fixtures/media/${storageKey}`, import.meta.url));
+    return new Uint8Array(bytes).buffer;
   } catch {
     return undefined;
   }
