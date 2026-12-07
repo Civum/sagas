@@ -2,6 +2,8 @@ import type { Server } from 'node:http';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { z } from 'zod';
+
 import { site } from '@sagas/contracts';
 import { runCaptureRules } from '@sagas/fixtures/capture/rules';
 
@@ -32,15 +34,39 @@ const postJson = (path: string, body: unknown) =>
   });
 
 describe('the sites routes (C13)', () => {
-  it('starts with every fixture place, each in the contract shape apart from the address', async () => {
+  it('starts with every fixture place, with its neighbourhood in place of its location', async () => {
     const res = await call('/sites');
     expect(res.status).toBe(200);
     const sites = (await res.json()) as Record<string, unknown>[];
     expect(sites.length).toBeGreaterThan(1);
+    const publicSite = site.omit({ address: true, coordinates: true }).extend({
+      neighbourhood: z.string().nullable(),
+      bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]),
+    });
     for (const s of sites) {
-      expect(site.omit({ address: true }).strict().safeParse(s).success).toBe(true);
+      expect(publicSite.strict().safeParse(s).success).toBe(true);
       expect(s).not.toHaveProperty('address');
+      expect(s).not.toHaveProperty('coordinates');
     }
+    const corner = sites.find((s) => s.id === 'site-corner-shop');
+    expect(corner).toMatchObject({ neighbourhood: 'Downtown Boise', type: 'business' });
+  });
+
+  it('gives a place outside the city its one-kilometre square and no neighbourhood', async () => {
+    const created = (await (
+      await postJson('/sites', {
+        name: 'Out of town',
+        aka: [],
+        coordinates: [-100.123, 40.456],
+        address: 'somewhere',
+        city: 'Elsewhere',
+        coordinatePrecision: 'approximate',
+      })
+    ).json()) as { neighbourhood: string | null; bounds: number[]; type: string };
+    expect(created.neighbourhood).toBeNull();
+    expect(created.bounds).toEqual([-100.13, 40.45, -100.12, 40.46]);
+    // A place saved without a type gets "other".
+    expect(created.type).toBe('other');
   });
 
   it('finds a place by another name, ignoring case', async () => {
@@ -156,17 +182,21 @@ describe("the routes the content layer's contributing screens call", () => {
   it('lists every fixture place as a map node, with a count of its records', async () => {
     const nodes = (await (await call('/map/nodes')).json()) as {
       siteId: string;
-      coordinates: [number, number];
+      type: string;
+      neighbourhood: string | null;
+      bounds: [number, number, number, number];
       recordCount: number;
     }[];
     const corner = nodes.find((n) => n.siteId === 'site-corner-shop');
     expect(corner?.recordCount).toBeGreaterThan(0);
-    expect(corner?.coordinates).toHaveLength(2);
-    // Never a place's exact location: two decimal places at most.
+    expect(corner?.type).toBe('business');
+    expect(corner?.neighbourhood).toBe('Downtown Boise');
+    expect(corner?.bounds).toHaveLength(4);
+    // Never a place's exact location.
     for (const n of nodes) {
-      for (const c of n.coordinates) expect(Math.round(c * 100) / 100).toBe(c);
+      expect(n).not.toHaveProperty('coordinates');
+      expect(n).not.toHaveProperty('address');
     }
-    expect(nodes[0]).not.toHaveProperty('address');
   });
 
   it('keeps only the nodes inside a bounding box, and wants all four sides or none', async () => {
@@ -176,6 +206,16 @@ describe("the routes the content layer's contributing screens call", () => {
     ).json()) as unknown[];
     expect(all.length).toBeGreaterThan(0);
     expect(none).toEqual([]);
+    // A box that only touches the corner shop's neighbourhood, nowhere near the shop itself,
+    // still finds it: the box is matched against the neighbourhood.
+    const [corner] = (await (await call('/sites?q=corner')).json()) as {
+      bounds: [number, number, number, number];
+    }[];
+    const [west, south] = corner!.bounds;
+    const edge = (await (
+      await call(`/map/nodes?west=${west - 0.001}&south=${south - 0.001}&east=${west}&north=${south}`)
+    ).json()) as { siteId: string }[];
+    expect(edge.map((n) => n.siteId)).toContain('site-corner-shop');
     expect((await call('/map/nodes?west=0&south=0')).status).toBe(400);
     expect((await call('/map/nodes?west=a&south=0&east=1&north=1')).status).toBe(400);
   });

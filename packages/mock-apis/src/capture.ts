@@ -20,7 +20,7 @@
  */
 import { languageCode, newSourceRecord, site } from '@sagas/contracts';
 import type { MediaRef, Site } from '@sagas/contracts';
-import { reduceToState, siteFixtures } from '@sagas/fixtures';
+import { neighbourhoodAt, reduceToState, siteFixtures } from '@sagas/fixtures';
 
 import { json, readJson, Router } from './http';
 import type { Handler } from './http';
@@ -50,15 +50,15 @@ interface DisplayImage {
 const newSite = site.omit({ id: true, slug: true });
 
 /**
- * A place as the mock hands it out: everything except the address, with its coordinates rounded
- * (see `rough`). The sponsor decided on 12 November that an address can be stored and is never
- * shown, and an API anyone can call shows whatever it returns. The contract's `site` still requires
- * `address`; changing that waits for the location update, so leaving it out is where the mock
- * knowingly differs from the contract.
+ * A place as the mock hands it out: its neighbourhood and that neighbourhood's bounds, with no
+ * address and no coordinates. The sponsor decided on 4 December that a public route never gives a
+ * place's exact location, and on 6 December that it gives the neighbourhood or its bounds. The
+ * scorer reads the true location, which is internal. The contract's `site` still requires
+ * `address` and `coordinates`, so this is where the mock knowingly differs from the contract.
  */
-const shown = ({ address: _address, ...rest }: Site) => ({
+const shown = ({ address: _address, coordinates, ...rest }: Site) => ({
   ...rest,
-  coordinates: rough(rest.coordinates),
+  ...whereabouts(coordinates),
 });
 
 export interface CaptureMockOptions {
@@ -239,19 +239,15 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
       const bounds = readBounds(url.searchParams);
       if ('error' in bounds) return json(400, { error: bounds.error });
       const nodes = [...sites.values()]
-        .filter(({ coordinates: [lng, lat] }) =>
-          bounds.box
-            ? lng >= bounds.box.west &&
-              lng <= bounds.box.east &&
-              lat >= bounds.box.south &&
-              lat <= bounds.box.north
-            : true,
-        )
+        // Filtered by the neighbourhood rather than the true point, so narrowing the box
+        // can't find where a place is.
+        .filter((place) => !bounds.box || overlaps(whereabouts(place.coordinates).bounds, bounds.box))
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((place) => ({
           siteId: place.id,
           name: place.name,
-          coordinates: rough(place.coordinates),
+          type: place.type,
+          ...whereabouts(place.coordinates),
           recordCount: recordsAt(place).length,
         }));
       return json(200, nodes);
@@ -292,12 +288,23 @@ interface Box {
 }
 
 /**
- * Coordinates rounded to two decimal places, roughly a kilometre. A public route never gives a
- * place's exact location (sponsor, 4 December), and some fixture places sit at real addresses. The
- * hosted API returns the neighbourhood; the mock rounds instead, so it doesn't need the boundaries.
+ * Where a public route says a place is: the neighbourhood its true point falls in, and that
+ * neighbourhood's bounds as [west, south, east, north]. Outside the city's neighbourhoods there's no
+ * name, and the bounds are the 0.01-degree square around the point, about a kilometre across.
  */
-function rough([lng, lat]: [number, number]): [number, number] {
-  return [Math.round(lng * 100) / 100, Math.round(lat * 100) / 100];
+function whereabouts(point: [number, number]): {
+  neighbourhood: string | null;
+  bounds: [number, number, number, number];
+} {
+  const found = neighbourhoodAt(point);
+  if (found) return { neighbourhood: found.name, bounds: found.bounds };
+  const [west, south] = point.map((c) => Math.floor(c * 100) / 100) as [number, number];
+  const step = (c: number) => Math.round((c + 0.01) * 100) / 100;
+  return { neighbourhood: null, bounds: [west, south, step(west), step(south)] };
+}
+
+function overlaps([west, south, east, north]: [number, number, number, number], box: Box): boolean {
+  return west <= box.east && east >= box.west && south <= box.north && north >= box.south;
 }
 
 /** Text with something in it, or nothing. */

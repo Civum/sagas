@@ -33,14 +33,18 @@ the shapes that layer's first release returns:
 | `GET /records?siteId=…` | A place's records, newest first, without drafts |
 | `GET /records/pending-translation?language=…` | Written records that aren't in English and nobody has translated yet. The language is optional, and asking for `en` answers 400 |
 | `GET /sites/:idOrSlug/records` | A place's name and records, with each record's images, or 404 |
-| `GET /map/nodes?west=…&south=…&east=…&north=…` | Every place as a map node, with how many records it has. The bounding box is optional, all four sides or none |
+| `GET /map/nodes?west=…&south=…&east=…&north=…` | Every place as a map node, with its type, its neighbourhood and how many records it has. The bounding box is optional, all four sides or none |
 | `GET /map/nodes/:siteId/preview` | A place's name and at most two of its images, or 404 |
 | `GET /media/:key` | A labelled placeholder for any image a record names, because the fixtures have no files. Audio, video and documents answer 404 |
 
-None of the sites routes return an address. "Addresses stay private" below says why. The sponsor
-decided on 4 December that, for now, a public route returns a place's neighbourhood only, with no
-exact coordinates. Some fixture places sit at real addresses, so the mock rounds every place's
-coordinates to about a kilometre instead. The hosted API is meant to return the neighbourhood.
+None of the sites routes return an address. "Addresses stay private" below says why. They don't
+return a place's coordinates either. The sponsor decided that a public route gives a place's
+neighbourhood or that neighbourhood's bounds, never its exact location, so in place of
+`coordinates` every place and map node carries `neighbourhood` (its name, from the boundaries in
+`packages/fixtures/geo/`) and `bounds` (`[west, south, east, north]`). For a place outside the city's
+neighbourhoods, `neighbourhood` is `null` and `bounds` is the square of about a kilometre around it.
+The mock matches the map's bounding box against those bounds, so narrowing it never finds a
+place's exact spot. Every place and map node also carries its `type`.
 
 The guest routes under `/users/guests` aren't mocked.
 

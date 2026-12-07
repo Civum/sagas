@@ -6,6 +6,7 @@
     "id": "site-freight-depot",
     "slug": "freight-depot",
     "name": "The Freight Depot",
+    "type": "industry",
     "aka": [
       "the depot",
       "the old warehouse"
@@ -1957,7 +1958,7 @@
     {
       "contributorId": "c-pau",
       "firstContributionAt": "2026-03-08T20:10:00Z",
-      "lastContributionAt": "2026-04-16T15:06:00Z",
+      "lastContributionAt": "2026-04-16T15:07:00Z",
       "recordsSubmitted": 1,
       "claimsAuthored": 1,
       "claimsCorroborated": 0,
@@ -2043,7 +2044,9 @@
     "fd-040",
     "fd-041",
     "fd-042",
-    "fd-043"
+    "fd-043",
+    "fd-044",
+    "fd-045"
   ],
   "eventIdsSincePrevious": [
     "fd-030",
@@ -2059,6 +2062,8 @@
     "fd-040",
     "fd-041",
     "fd-042",
-    "fd-043"
+    "fd-043",
+    "fd-044",
+    "fd-045"
   ]
 }

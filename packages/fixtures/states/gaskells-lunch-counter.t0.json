@@ -6,6 +6,7 @@
     "id": "site-gaskells",
     "slug": "gaskells-lunch-counter",
     "name": "Gaskell's Lunch Counter",
+    "type": "food",
     "aka": [
       "Gaskell's",
       "the lunch counter",

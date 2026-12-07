@@ -41,6 +41,39 @@ it. This is the most useful field in the entry.
 
 ---
 
+## v2.9.0 — 2026-12-06
+
+**Affects:** experience layer, intelligence layer, content layer
+
+**What:** three changes. A passover now carries `sessionId` (one visit to explore mode, from
+opening it to leaving it), `step` (where it falls in that visit, counting from 1) and `undoneAt`
+(set when the reader walks back over it). The fixtures have a new `passover_undone` event, only the
+reader who left a passover can undo it, and an undone passover counts for nothing. The freight
+depot has one, so its states change. A site now has a `type`: `business`, `food`, `industry`,
+`transport`, `civic`, `outdoors`, `home`, `worship` or `other`. A site saved without one reads as
+`other`, and every fixture place has one. The scoring graph in `@sagas/fixtures/scoring` gains an
+optional `siteLocation`, the place's true location, which only the scorer reads. The content
+layer's mock no longer returns a place's coordinates: every place and map node carries its
+`neighbourhood` and that neighbourhood's `bounds` instead, from the boundaries in
+`packages/fixtures/geo/`, and `neighbourhoodAt` in `@sagas/fixtures` finds them for a point.
+
+**Why:** the sponsor decided on 6 December how passovers work in explore mode. Moving to the next
+claim answers one, going back undoes the last answer, and leaving explore mode records nothing.
+Keeping the path is what lets back undo an answer. A map marker needs a type to show an icon rather
+than a number. Scoring weighs a record by how far from the place it was made, so the scorer needs
+the place's true location, while a public route only ever gives the neighbourhood or its bounds.
+
+**You need to:**
+- *experience layer* — when you save a passover, save its `sessionId` and `step`, and set
+  `undoneAt` when the reader goes back over it rather than deleting the row. Leave undone passovers
+  out of anything you count. Readers never see passover counts. If you read places from the
+  content layer's mock, position a marker from `bounds` instead of `coordinates`, and use `type`
+  for its icon.
+- *intelligence layer* — nothing. If you want to weigh a record by its distance from the place,
+  read `siteLocation`. The graph only holds passovers that stand.
+- *content layer* — nothing. A place saved without a type reads as `other`. If you want a place's
+  type picked when it's created, send `type` with it.
+
 ## 2026-12-06 — the content layer's mock answers the contributing screens
 
 **Affects:** experience layer
@@ -49,8 +82,8 @@ it. This is the most useful field in the entry.
 contributing screens call: `GET /map/nodes` and a node's preview, `GET /sites/:idOrSlug/records`,
 `GET /records?id=` and `?siteId=`, `GET /records/pending-translation`, and `POST /records/submit`
 alongside `POST /records`. Images get a labelled placeholder at `GET /media/:key`, because the
-fixtures have no files. Every route now rounds a place's coordinates to about a kilometre, because a
-public route never gives a place's exact location. The guest routes aren't mocked. The shapes follow the
+fixtures have no files. No route gives a place's address or exact location, and v2.9.0 above says
+what they give instead. The guest routes aren't mocked. The shapes follow the
 content layer's first release. The table in
 `packages/mock-apis/README.md` lists each route.
 

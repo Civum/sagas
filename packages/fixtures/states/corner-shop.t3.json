@@ -6,6 +6,7 @@
     "id": "site-corner-shop",
     "slug": "corner-shop",
     "name": "The corner shop",
+    "type": "business",
     "aka": [
       "Ferris's",
       "the shop on the corner"

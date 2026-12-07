@@ -38,6 +38,7 @@ export const events: ContributionEvent[] = [
     siteId: SITE,
     slug: 'hoefer-bench',
     name: 'The Hoefer bench',
+    type: 'outdoors',
     aka: ['the bench by the cottonwoods', 'the green bench'],
     coordinates: [-116.21402, 43.60338],
     address: 'Greenbelt path, near the Americana bridge',

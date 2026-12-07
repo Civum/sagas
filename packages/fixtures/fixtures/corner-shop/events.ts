@@ -53,6 +53,7 @@ export const events: ContributionEvent[] = [
     siteId: SITE,
     slug: 'corner-shop',
     name: 'The corner shop',
+    type: 'business',
     aka: ["Ferris's", 'the shop on the corner'],
     coordinates: [-116.2016, 43.6149],
     address: 'N 4th St and W Main St',
@@ -125,7 +126,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'cs-007', at: '2026-02-10T15:05:00Z', actorId: 'c-lena',
     kind: 'passover_recorded',
-    passoverId: 'aff-cs-lena',
+    passoverId: 'aff-cs-lena', sessionId: 'ses-lena-20260210', step: 1,
     passoverKind: 'sounds_right',
     claimId: 'cl-cs-shop',
   },
@@ -268,7 +269,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'cs-017', at: '2026-06-15T13:02:00Z', actorId: 'c-lena',
     kind: 'passover_recorded',
-    passoverId: 'pv-cs-lena-sign',
+    passoverId: 'pv-cs-lena-sign', sessionId: 'ses-lena-20260615', step: 1,
     claimId: 'cl-cs-sign',
     passoverKind: 'dont_know',
   },
@@ -276,7 +277,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'cs-018', at: '2026-06-15T13:05:00Z', actorId: 'c-ray',
     kind: 'passover_recorded',
-    passoverId: 'pv-cs-ray-uncle',
+    passoverId: 'pv-cs-ray-uncle', sessionId: 'ses-ray-20260615', step: 1,
     claimId: 'cl-cs-uncle',
     passoverKind: 'sounds_right',
   },

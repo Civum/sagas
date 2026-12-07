@@ -32,6 +32,7 @@ export const events: ContributionEvent[] = [
     siteId: SITE,
     slug: 'freight-depot',
     name: 'The Freight Depot',
+    type: 'industry',
     aka: ['the depot', 'the old warehouse'],
     coordinates: [-116.2089, 43.6141],
     address: '1 Depot Row (invented)',
@@ -184,11 +185,11 @@ export const events: ContributionEvent[] = [
   },
   {
     id: 'fd-017', at: '2026-02-12T16:00:00Z', actorId: 'c-ana',
-    kind: 'passover_recorded', passoverId: 'pv-fd-01', claimId: 'cl-fd-photo', passoverKind: 'sounds_right',
+    kind: 'passover_recorded', passoverId: 'pv-fd-01', sessionId: 'ses-ana-20260212', step: 1, claimId: 'cl-fd-photo', passoverKind: 'sounds_right',
   },
   {
     id: 'fd-018', at: '2026-02-12T16:02:00Z', actorId: 'c-ana',
-    kind: 'passover_recorded', passoverId: 'pv-fd-02', claimId: 'cl-fd-ines', passoverKind: 'dont_know',
+    kind: 'passover_recorded', passoverId: 'pv-fd-02', sessionId: 'ses-ana-20260212', step: 2, claimId: 'cl-fd-ines', passoverKind: 'dont_know',
   },
 
   /* ================================================================ */
@@ -361,19 +362,29 @@ export const events: ContributionEvent[] = [
   },
   {
     id: 'fd-040', at: '2026-04-16T15:00:00Z', actorId: 'c-rob',
-    kind: 'passover_recorded', passoverId: 'pv-fd-03', claimId: 'cl-fd-both', passoverKind: 'sounds_right',
+    kind: 'passover_recorded', passoverId: 'pv-fd-03', sessionId: 'ses-rob-20260416', step: 1, claimId: 'cl-fd-both', passoverKind: 'sounds_right',
   },
   {
     id: 'fd-041', at: '2026-04-16T15:02:00Z', actorId: 'c-rob',
-    kind: 'passover_recorded', passoverId: 'pv-fd-04', claimId: 'cl-fd-dock', passoverKind: 'sounds_right',
+    kind: 'passover_recorded', passoverId: 'pv-fd-04', sessionId: 'ses-rob-20260416', step: 2, claimId: 'cl-fd-dock', passoverKind: 'sounds_right',
   },
   {
     id: 'fd-042', at: '2026-04-16T15:04:00Z', actorId: 'c-mara',
-    kind: 'passover_recorded', passoverId: 'pv-fd-05', claimId: 'cl-fd-office', passoverKind: 'dont_care',
+    kind: 'passover_recorded', passoverId: 'pv-fd-05', sessionId: 'ses-mara-20260416', step: 1, claimId: 'cl-fd-office', passoverKind: 'dont_care',
   },
   {
     id: 'fd-043', at: '2026-04-16T15:06:00Z', actorId: 'c-pau',
-    kind: 'passover_recorded', passoverId: 'pv-fd-06', claimId: 'cl-fd-photo', passoverKind: 'sounds_right',
+    kind: 'passover_recorded', passoverId: 'pv-fd-06', sessionId: 'ses-pau-20260416', step: 1, claimId: 'cl-fd-photo', passoverKind: 'sounds_right',
+  },
+  // Pau moves on from the dock claim with "don't care", then walks back over it.
+  // The passover stays stored, undone, and counts for nothing.
+  {
+    id: 'fd-044', at: '2026-04-16T15:07:00Z', actorId: 'c-pau',
+    kind: 'passover_recorded', passoverId: 'pv-fd-07', sessionId: 'ses-pau-20260416', step: 2, claimId: 'cl-fd-dock', passoverKind: 'dont_care',
+  },
+  {
+    id: 'fd-045', at: '2026-04-16T15:07:20Z', actorId: 'c-pau',
+    kind: 'passover_undone', passoverId: 'pv-fd-07',
   },
 ];
 

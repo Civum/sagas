@@ -50,6 +50,7 @@ export const events: ContributionEvent[] = [
     siteId: SITE,
     slug: 'gaskells-lunch-counter',
     name: "Gaskell's Lunch Counter",
+    type: 'food',
     aka: ["Gaskell's", 'the lunch counter', 'the old diner on Ninth'],
     coordinates: [-116.20087, 43.61759],
     address: '9th and Bannock',
@@ -114,7 +115,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'gk-006', at: '2026-03-11T14:09:00Z', actorId: 'c-raymond',
     kind: 'passover_recorded',
-    passoverId: 'aff-gk-ray',
+    passoverId: 'aff-gk-ray', sessionId: 'ses-raymond-20260311', step: 1,
     passoverKind: 'sounds_right',
     claimId: 'cl-closed-1979',
   },
@@ -182,7 +183,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'gk-011', at: '2026-04-14T16:52:00Z', actorId: 'c-priya',
     kind: 'passover_recorded',
-    passoverId: 'aff-gk-priya',
+    passoverId: 'aff-gk-priya', sessionId: 'ses-priya-20260414', step: 1,
     passoverKind: 'sounds_right',
     claimId: 'cl-closed-1979',
   },
@@ -190,7 +191,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'gk-012', at: '2026-04-21T09:05:00Z', actorId: 'c-raymond',
     kind: 'passover_recorded',
-    passoverId: 'pv-gk-ray-hours',
+    passoverId: 'pv-gk-ray-hours', sessionId: 'ses-raymond-20260421', step: 1,
     claimId: 'cl-shift-workers',
     passoverKind: 'sounds_right',
   },
@@ -241,7 +242,7 @@ export const events: ContributionEvent[] = [
   {
     id: 'gk-016', at: '2026-06-09T19:30:00Z', actorId: 'c-dolores',
     kind: 'passover_recorded',
-    passoverId: 'pv-gk-dolores-dispute',
+    passoverId: 'pv-gk-dolores-dispute', sessionId: 'ses-dolores-20260609', step: 1,
     claimId: 'cl-closed-1979',
     passoverKind: 'dont_know',
   },
