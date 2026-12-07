@@ -41,6 +41,27 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-06 — no agreement count on the page
+
+**Affects:** experience layer
+
+**What:** `ConfidenceIndicator` no longer says how many people agree. It shows the claim's
+confidence label and how many independent records back it, and nothing else. `supportSummary`
+takes only the independent record count. The acceptance case `affirmation-without-independence`
+now reads "Show no agreement count, and never present agreement as corroboration."
+
+**Why:** the sponsor decided that readers never see how many people said "sounds right". Sagas
+isn't a site where people vote on what's true, and a visible count turns a passover into a vote.
+The component still showed "N people agree, with no independent record yet", which the sponsor
+caught on 6 December. If a page shows anything, it shows where the claim stands after scoring.
+
+**You need to:**
+- *experience layer* — sync from upstream. If you call `supportSummary` yourself, drop the second
+  argument. Anything you build that reads `passover` counts from `ClaimState` keeps them off the
+  page. They're for the scorer and for choosing which claim comes next.
+- *intelligence layer* — nothing.
+- *content layer* — nothing.
+
 ## 2026-12-06 — two passover questions closed
 
 **Affects:** intelligence layer, experience layer
