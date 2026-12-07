@@ -165,7 +165,7 @@ export const events: ContributionEvent[] = [
     // transcript; transcripts arrive later, a time window at a time.
     media: [{
       mediaId: 'med-fd-04', kind: 'audio', storageKey: 'records/rec-fd-04/med-fd-04/grand-pere.m4a',
-      contentType: 'audio/mp4', byteSize: 28_400_000, durationSeconds: 1800, processing: 'ready',
+      contentType: 'audio/mp4', byteSize: 352_433, durationSeconds: 80, processing: 'ready',
     }],
     submission: 'published',
   },
@@ -179,7 +179,7 @@ export const events: ContributionEvent[] = [
     sourceLanguageText: 'Mon grand-père travaillait au quai. Pour nous, le dépôt était un lieu de travail, pas une gare.',
     text: '',
     awaitingTranslation: true,
-    // The claim comes from 0:18 to 1:10 of a thirty-minute recording.
+    // The claim comes from 0:18 to 1:10 of an 80-second recording.
     window: { start: 18, end: 70 },
     sourceType: 'family_oral',
   },

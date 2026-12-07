@@ -12,7 +12,4 @@
 
 `sources/` holds the HTML that a browser rendered into the made images and PDFs.
 
-`grand-pere.m4a` is 80 seconds long, though the fixture gives its length as thirty minutes. The
-claim cites 0:18 to 1:10, and the file covers that window.
-
 `dock.mov` (freight depot, rec-fd-06) has no file yet.

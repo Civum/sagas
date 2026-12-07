@@ -72,7 +72,7 @@ Each state deliberately exercises something:
   never look empty.
 - **t1** — a photograph arrives whose embedded GPS puts the camera across the
   street. Its contributor disputes *one detail* of the office claim, the year,
-  and the person in it is left alone. A thirty-minute recording in French is
+  and the person in it is left alone. An 80-second recording in French is
   published on submission, and a claim from 0:18 to 1:10 of it arrives with no
   rendering yet: kept and readable, with the part of its score that depends on
   what it says waiting.
@@ -300,10 +300,7 @@ adjudicated.
 storage key in the fixtures except the freight depot's video, and
 `media/CREDITS.md` says where each one comes from. The photographs are public
 domain. The sponsor made the menu, the plaque, the sign, the two directory
-pages and the two recordings for the fixtures, and each says it's invented. The French
-recording is 80 seconds long, which covers the window a claim cites (0:18 to
-1:10). The fixture still gives its length as thirty minutes, because that
-record is there to show a claim citing one window of a long recording. The
+pages and the two recordings for the fixtures, and each says it's invented. The
 content layer's mock serves these files.
 
 ## Open questions about the fixtures

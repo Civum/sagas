@@ -48,9 +48,9 @@ it. This is the most useful field in the entry.
 **What:** `packages/fixtures/media` holds a file under every storage key in the fixtures except
 the freight depot's video: four public domain photographs, a menu, a plaque, a shop sign, two
 directory pages and two recordings. `media/CREDITS.md` says where each one comes from. The media
-sizes and image dimensions in the fixtures now match the files, so the states change. The French
-recording is 80 seconds and still described as thirty minutes, which `packages/fixtures/README.md`
-explains. The content layer's mock serves each file from `GET /media/:key` under Node, and a new
+sizes, image dimensions and recording lengths in the fixtures now match the files, so the states
+change. The French recording is now 80 seconds long rather than thirty minutes. The claim still
+cites 0:18 to 1:10 of it. The content layer's mock serves each file from `GET /media/:key` under Node, and a new
 `mediaBaseUrl` option points its links at a copy the site serves itself, for a host with no file
 system.
 

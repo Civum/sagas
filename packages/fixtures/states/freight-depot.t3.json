@@ -796,9 +796,9 @@
             "kind": "audio",
             "storageKey": "records/rec-fd-04/med-fd-04/grand-pere.m4a",
             "contentType": "audio/mp4",
-            "byteSize": 28400000,
+            "byteSize": 352433,
             "processing": "ready",
-            "durationSeconds": 1800,
+            "durationSeconds": 80,
             "derivatives": [],
             "createdAt": "2026-02-10T19:10:00Z"
           }
@@ -1689,9 +1689,9 @@
           "kind": "audio",
           "storageKey": "records/rec-fd-04/med-fd-04/grand-pere.m4a",
           "contentType": "audio/mp4",
-          "byteSize": 28400000,
+          "byteSize": 352433,
           "processing": "ready",
-          "durationSeconds": 1800,
+          "durationSeconds": 80,
           "derivatives": [],
           "createdAt": "2026-02-10T19:10:00Z"
         }
