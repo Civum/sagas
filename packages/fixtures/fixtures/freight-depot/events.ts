@@ -121,7 +121,7 @@ export const events: ContributionEvent[] = [
     capturedLocation: { coordinates: [-116.2094, 43.6145], method: 'embedded', accuracyMeters: 65 },
     media: [{
       mediaId: 'med-fd-03', kind: 'image', storageKey: 'records/rec-fd-03/med-fd-03/office.jpg',
-      contentType: 'image/jpeg', byteSize: 2_310_000, width: 3024, height: 2016, processing: 'ready',
+      contentType: 'image/jpeg', byteSize: 269_582, width: 1024, height: 786, processing: 'ready',
     }],
     // Handed over with rec-fd-08 as one collection.
     collectionId: 'col-fd-luis',
@@ -318,7 +318,7 @@ export const events: ContributionEvent[] = [
     note: 'The loading dock, from the same album.',
     media: [{
       mediaId: 'med-fd-08', kind: 'image', storageKey: 'records/rec-fd-08/med-fd-08/dock.jpg',
-      contentType: 'image/jpeg', byteSize: 1_980_000, width: 2800, height: 1900, processing: 'ready',
+      contentType: 'image/jpeg', byteSize: 280_410, width: 1024, height: 789, processing: 'ready',
     }],
     collectionId: 'col-fd-luis',
     submission: 'published',

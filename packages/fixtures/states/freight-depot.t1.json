@@ -86,10 +86,10 @@
             "kind": "image",
             "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 2310000,
+            "byteSize": 269582,
             "processing": "ready",
-            "width": 3024,
-            "height": 2016,
+            "width": 1024,
+            "height": 786,
             "derivatives": [],
             "createdAt": "2026-02-03T17:10:00Z"
           }
@@ -853,10 +853,10 @@
           "kind": "image",
           "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
           "contentType": "image/jpeg",
-          "byteSize": 2310000,
+          "byteSize": 269582,
           "processing": "ready",
-          "width": 3024,
-          "height": 2016,
+          "width": 1024,
+          "height": 786,
           "derivatives": [],
           "createdAt": "2026-02-03T17:10:00Z"
         }

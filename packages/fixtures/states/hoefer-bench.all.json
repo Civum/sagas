@@ -79,11 +79,11 @@
               "kind": "image",
               "storageKey": "records/rec-plaque/plaque.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 1204880,
+              "byteSize": 85169,
               "originalFilename": "plaque.jpg",
               "processing": "ready",
-              "width": 2016,
-              "height": 1512,
+              "width": 1200,
+              "height": 900,
               "derivatives": [],
               "createdAt": "2026-05-19T15:28:00Z"
             }
@@ -174,11 +174,11 @@
             "kind": "image",
             "storageKey": "records/rec-plaque/plaque.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 1204880,
+            "byteSize": 85169,
             "originalFilename": "plaque.jpg",
             "processing": "ready",
-            "width": 2016,
-            "height": 1512,
+            "width": 1200,
+            "height": 900,
             "derivatives": [],
             "createdAt": "2026-05-19T15:28:00Z"
           }
@@ -317,11 +317,11 @@
               "kind": "image",
               "storageKey": "records/rec-plaque/plaque.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 1204880,
+              "byteSize": 85169,
               "originalFilename": "plaque.jpg",
               "processing": "ready",
-              "width": 2016,
-              "height": 1512,
+              "width": 1200,
+              "height": 900,
               "derivatives": [],
               "createdAt": "2026-05-19T15:28:00Z"
             }
@@ -412,11 +412,11 @@
             "kind": "image",
             "storageKey": "records/rec-plaque/plaque.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 1204880,
+            "byteSize": 85169,
             "originalFilename": "plaque.jpg",
             "processing": "ready",
-            "width": 2016,
-            "height": 1512,
+            "width": 1200,
+            "height": 900,
             "derivatives": [],
             "createdAt": "2026-05-19T15:28:00Z"
           }
@@ -550,11 +550,11 @@
               "kind": "image",
               "storageKey": "records/rec-plaque/plaque.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 1204880,
+              "byteSize": 85169,
               "originalFilename": "plaque.jpg",
               "processing": "ready",
-              "width": 2016,
-              "height": 1512,
+              "width": 1200,
+              "height": 900,
               "derivatives": [],
               "createdAt": "2026-05-19T15:28:00Z"
             }
@@ -645,11 +645,11 @@
             "kind": "image",
             "storageKey": "records/rec-plaque/plaque.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 1204880,
+            "byteSize": 85169,
             "originalFilename": "plaque.jpg",
             "processing": "ready",
-            "width": 2016,
-            "height": 1512,
+            "width": 1200,
+            "height": 900,
             "derivatives": [],
             "createdAt": "2026-05-19T15:28:00Z"
           }
@@ -783,11 +783,11 @@
               "kind": "image",
               "storageKey": "records/rec-plaque/plaque.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 1204880,
+              "byteSize": 85169,
               "originalFilename": "plaque.jpg",
               "processing": "ready",
-              "width": 2016,
-              "height": 1512,
+              "width": 1200,
+              "height": 900,
               "derivatives": [],
               "createdAt": "2026-05-19T15:28:00Z"
             }
@@ -878,11 +878,11 @@
             "kind": "image",
             "storageKey": "records/rec-plaque/plaque.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 1204880,
+            "byteSize": 85169,
             "originalFilename": "plaque.jpg",
             "processing": "ready",
-            "width": 2016,
-            "height": 1512,
+            "width": 1200,
+            "height": 900,
             "derivatives": [],
             "createdAt": "2026-05-19T15:28:00Z"
           }

@@ -296,11 +296,15 @@ primary reading; competing claims stay visible inline. There is no "community
 accepted" status and no endorsement threshold. Dissent is preserved, not
 adjudicated.
 
-**There are no actual files behind the media.** The storage keys in the fixture
-point at objects that do not exist, because committing a hundred megabytes of
-invented audio to a git repository helps nobody. Everything else about a record
-is real: sizes, durations, content types, processing states, derivatives. Putting
-bytes behind those keys is content-layer work and a good early one.
+**Most of the media has a file behind it.** `media/` holds a file under every
+storage key in the fixtures except the freight depot's video, and
+`media/CREDITS.md` says where each one comes from. The photographs are public
+domain. The sponsor made the menu, the plaque, the sign, the two directory
+pages and the two recordings for the fixtures, and each says it's invented. The French
+recording is 80 seconds long, which covers the window a claim cites (0:18 to
+1:10). The fixture still gives its length as thirty minutes, because that
+record is there to show a claim citing one window of a long recording. The
+content layer's mock serves these files.
 
 ## Open questions about the fixtures
 

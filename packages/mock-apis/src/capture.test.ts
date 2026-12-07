@@ -228,7 +228,9 @@ describe("the routes the content layer's contributing screens call", () => {
     expect(byId.images.length).toBeLessThanOrEqual(2);
     const image = await call(byId.images[0]!.url);
     expect(image.status).toBe(200);
-    expect(image.headers.get('content-type')).toBe('image/svg+xml');
+    // The fixtures have the real photo, so the mock serves it.
+    expect(image.headers.get('content-type')).toBe('image/jpeg');
+    expect((await image.arrayBuffer()).byteLength).toBeGreaterThan(10_000);
     expect((await call('/map/nodes/freight-depot/preview')).status).toBe(200);
     expect((await call('/map/nodes/nowhere/preview')).status).toBe(404);
   });
@@ -288,6 +290,26 @@ describe("the routes the content layer's contributing screens call", () => {
     const url = preview.images[0]!.url;
     expect(url.startsWith('/api/mock/capture/media/')).toBe(true);
     expect((await mock(new Request(`http://site${url}`))).status).toBe(200);
+  });
+});
+
+describe('fixture media', () => {
+  it('serves a recording with its content type, and 404s for a file the fixtures lack', async () => {
+    const key = (k: string) => `/media/${encodeURIComponent(k)}`;
+    const audio = await call(key('records/rec-cs-audio/uncle.m4a'));
+    expect(audio.status).toBe(200);
+    expect(audio.headers.get('content-type')).toBe('audio/mp4');
+    // The video the freight depot names has no file yet.
+    expect((await call(key('records/rec-fd-06/med-fd-06/dock.mov'))).status).toBe(404);
+    expect((await call(key('records/../../package.json'))).status).toBe(404);
+  });
+
+  it('points media links at the site when it serves the files itself', async () => {
+    const mock = createCaptureMock({ mediaBaseUrl: '/fixture-media/' });
+    const preview = (await (
+      await mock(new Request('http://site/map/nodes/site-freight-depot/preview'))
+    ).json()) as { images: { url: string }[] };
+    expect(preview.images.map((i) => i.url)).toContain('/fixture-media/rec-fd-03/med-fd-03/office.jpg');
   });
 });
 

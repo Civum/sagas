@@ -35,7 +35,7 @@ the shapes that layer's first release returns:
 | `GET /sites/:idOrSlug/records` | A place's name and records, with each record's images, or 404 |
 | `GET /map/nodes?west=…&south=…&east=…&north=…` | Every place as a map node, with its type, its neighbourhood and how many records it has. The bounding box is optional, all four sides or none |
 | `GET /map/nodes/:siteId/preview` | A place's name and at most two of its images, or 404 |
-| `GET /media/:key` | A labelled placeholder for any image a record names, because the fixtures have no files. Audio, video and documents answer 404 |
+| `GET /media/:key` | The file behind any media a record names, from `packages/fixtures/media`. Where the mock can't read files, as on Workers, an image gets a labelled placeholder and anything else answers 404. Pass `mediaBaseUrl` to point the links at a copy the site serves itself |
 
 None of the sites routes return an address. "Addresses stay private" below says why. They don't
 return a place's coordinates either. The sponsor decided that a public route gives a place's

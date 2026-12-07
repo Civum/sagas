@@ -523,10 +523,10 @@
               "kind": "image",
               "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 2310000,
+              "byteSize": 269582,
               "processing": "ready",
-              "width": 3024,
-              "height": 2016,
+              "width": 1024,
+              "height": 786,
               "derivatives": [],
               "createdAt": "2026-02-03T17:10:00Z"
             }
@@ -1290,10 +1290,10 @@
             "kind": "image",
             "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 2310000,
+            "byteSize": 269582,
             "processing": "ready",
-            "width": 3024,
-            "height": 2016,
+            "width": 1024,
+            "height": 786,
             "derivatives": [],
             "createdAt": "2026-02-03T17:10:00Z"
           }
@@ -1926,10 +1926,10 @@
               "kind": "image",
               "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 2310000,
+              "byteSize": 269582,
               "processing": "ready",
-              "width": 3024,
-              "height": 2016,
+              "width": 1024,
+              "height": 786,
               "derivatives": [],
               "createdAt": "2026-02-03T17:10:00Z"
             }
@@ -2545,10 +2545,10 @@
             "kind": "image",
             "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 2310000,
+            "byteSize": 269582,
             "processing": "ready",
-            "width": 3024,
-            "height": 2016,
+            "width": 1024,
+            "height": 786,
             "derivatives": [],
             "createdAt": "2026-02-03T17:10:00Z"
           }
@@ -3784,10 +3784,10 @@
               "kind": "image",
               "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 2310000,
+              "byteSize": 269582,
               "processing": "ready",
-              "width": 3024,
-              "height": 2016,
+              "width": 1024,
+              "height": 786,
               "derivatives": [],
               "createdAt": "2026-02-03T17:10:00Z"
             }
@@ -4031,10 +4031,10 @@
               "kind": "image",
               "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
               "contentType": "image/jpeg",
-              "byteSize": 2310000,
+              "byteSize": 269582,
               "processing": "ready",
-              "width": 3024,
-              "height": 2016,
+              "width": 1024,
+              "height": 786,
               "derivatives": [],
               "createdAt": "2026-02-03T17:10:00Z"
             }
@@ -4461,10 +4461,10 @@
             "kind": "image",
             "storageKey": "records/rec-fd-03/med-fd-03/office.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 2310000,
+            "byteSize": 269582,
             "processing": "ready",
-            "width": 3024,
-            "height": 2016,
+            "width": 1024,
+            "height": 786,
             "derivatives": [],
             "createdAt": "2026-02-03T17:10:00Z"
           }
@@ -4567,10 +4567,10 @@
             "kind": "image",
             "storageKey": "records/rec-fd-08/med-fd-08/dock.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 1980000,
+            "byteSize": 280410,
             "processing": "ready",
-            "width": 2800,
-            "height": 1900,
+            "width": 1024,
+            "height": 789,
             "derivatives": [],
             "createdAt": "2026-04-08T19:00:00Z"
           }

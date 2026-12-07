@@ -41,6 +41,29 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-06 — the fixtures have media files
+
+**Affects:** experience layer, content layer
+
+**What:** `packages/fixtures/media` holds a file under every storage key in the fixtures except
+the freight depot's video: four public domain photographs, a menu, a plaque, a shop sign, two
+directory pages and two recordings. `media/CREDITS.md` says where each one comes from. The media
+sizes and image dimensions in the fixtures now match the files, so the states change. The French
+recording is 80 seconds and still described as thirty minutes, which `packages/fixtures/README.md`
+explains. The content layer's mock serves each file from `GET /media/:key` under Node, and a new
+`mediaBaseUrl` option points its links at a copy the site serves itself, for a host with no file
+system.
+
+**Why:** a page or a contributing screen looked empty without a real photo or recording behind a
+record.
+
+**You need to:**
+- *experience layer* — nothing. On Workers the mock can't read the files and still serves a
+  placeholder for an image. Copy `packages/fixtures/media/records` into your static files and pass
+  its path as `mediaBaseUrl` if you want the real ones there.
+- *intelligence layer* — nothing.
+- *content layer* — nothing. The files are there if you want real uploads to test with.
+
 ## v2.9.0 — 2026-12-06
 
 **Affects:** experience layer, intelligence layer, content layer
@@ -81,10 +104,9 @@ the place's true location, while a public route only ever gives the neighbourhoo
 **What:** the content layer's mock in `packages/mock-apis` answers most of the routes that layer's
 contributing screens call: `GET /map/nodes` and a node's preview, `GET /sites/:idOrSlug/records`,
 `GET /records?id=` and `?siteId=`, `GET /records/pending-translation`, and `POST /records/submit`
-alongside `POST /records`. Images get a labelled placeholder at `GET /media/:key`, because the
-fixtures have no files. No route gives a place's address or exact location, and v2.9.0 above says
-what they give instead. The guest routes aren't mocked. The shapes follow the
-content layer's first release. The table in
+alongside `POST /records`. `GET /media/:key` serves the media files. No route gives a place's
+address or exact location, and v2.9.0 above says what they give instead. The guest routes aren't
+mocked. The shapes follow the content layer's first release. The table in
 `packages/mock-apis/README.md` lists each route.
 
 **Why:** the site's preview points at the mock until the real content API is hosted, and the

@@ -87,11 +87,11 @@
             "kind": "image",
             "storageKey": "records/rec-cs-photo/shopfront.jpg",
             "contentType": "image/jpeg",
-            "byteSize": 1912004,
+            "byteSize": 315493,
             "originalFilename": "shopfront.jpg",
             "processing": "ready",
-            "width": 2400,
-            "height": 1600,
+            "width": 1024,
+            "height": 722,
             "derivatives": [],
             "createdAt": "2026-01-12T17:14:00Z"
           }
@@ -196,11 +196,11 @@
           "kind": "image",
           "storageKey": "records/rec-cs-photo/shopfront.jpg",
           "contentType": "image/jpeg",
-          "byteSize": 1912004,
+          "byteSize": 315493,
           "originalFilename": "shopfront.jpg",
           "processing": "ready",
-          "width": 2400,
-          "height": 1600,
+          "width": 1024,
+          "height": 722,
           "derivatives": [],
           "createdAt": "2026-01-12T17:14:00Z"
         }

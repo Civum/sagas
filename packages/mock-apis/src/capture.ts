@@ -64,6 +64,12 @@ const shown = ({ address: _address, coordinates, ...rest }: Site) => ({
 export interface CaptureMockOptions {
   /** Where the mock is mounted, for example `/api/mock/capture`. */
   basePath?: string;
+  /**
+   * Where the site serves the fixture media itself, for example `/fixture-media`, with the
+   * contents of `packages/fixtures/media/records` copied there. Media links then point at it.
+   * Leave it out and links go to the mock's own `GET /media/:key`.
+   */
+  mediaBaseUrl?: string;
 }
 
 export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
@@ -79,6 +85,10 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
   }
 
   const basePath = options.basePath ?? '';
+  const mediaUrl = (storageKey: string): string =>
+    options.mediaBaseUrl
+      ? `${options.mediaBaseUrl.replace(/\/$/, '')}/${storageKey.replace(/^records\//, '')}`
+      : `${basePath}/media/${encodeURIComponent(storageKey)}`;
 
   const submit: Handler = async (request) => {
     const read = await readJson(request);
@@ -112,7 +122,7 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
       .filter((m) => m.kind === 'image')
       .map((m) => ({
         id: m.id,
-        url: `${basePath}/media/${encodeURIComponent(m.storageKey)}`,
+        url: mediaUrl(m.storageKey),
         alt: filled(record.note) ?? filled(m.originalFilename) ?? `Photo from ${place.name}`,
       }));
 
@@ -263,11 +273,19 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
     })
 
     // A labelled placeholder for any image a record names, because the fixtures have no files.
-    .on('GET', '/media/:key', (_request, { key }) => {
+    // The real file when the mock can read it from the repository, which it can under Node. On
+    // a host with no file system (Workers) an image gets a labelled placeholder and anything else
+    // a 404, so set `mediaBaseUrl` there. Only a storage key a record names is ever read.
+    .on('GET', '/media/:key', async (_request, { key }) => {
       const media = [...records.values()]
         .flatMap((r) => r.media ?? [])
         .find((m) => m.storageKey === key);
-      if (media?.kind !== 'image') return json(404, { error: 'No image there.' });
+      if (!media) return json(404, { error: 'No media there.' });
+      const file = await readFixtureMedia(media.storageKey);
+      if (file) {
+        return new Response(file, { status: 200, headers: { 'content-type': media.contentType } });
+      }
+      if (media.kind !== 'image') return json(404, { error: 'That file isn\'t in the fixtures.' });
       return new Response(placeholder(media), {
         status: 200,
         headers: { 'content-type': 'image/svg+xml' },
@@ -335,6 +353,18 @@ function readBounds(params: URLSearchParams): { box?: Box } | { error: string } 
     return { error: 'Bounding box requires west <= east and south <= north.' };
   }
   return { box: { west, south, east, north } };
+}
+
+/** A fixture media file's bytes, or undefined when there's no file or no file system to read. */
+async function readFixtureMedia(storageKey: string): Promise<Uint8Array | undefined> {
+  try {
+    const { readFile } = await import('node:fs/promises');
+    return new Uint8Array(
+      await readFile(new URL(`../../fixtures/media/${storageKey}`, import.meta.url)),
+    );
+  } catch {
+    return undefined;
+  }
 }
 
 function placeholder(media: MediaRef): string {
