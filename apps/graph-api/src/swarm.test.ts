@@ -1,6 +1,8 @@
+
 import { describe, expect, it } from "vitest";
 
-import { dampedCount, clusterSwarms, type SwarmItem } from "./Swarm";
+import { clusterSwarms, dampedCount } from "./Swarm";
+import type { SwarmItem } from "./swarm";
 
 // Swap in your real similarity once it's done: myScorer.similarity
 const sim = (a: string, b: string): number =>

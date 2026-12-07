@@ -1,3 +1,4 @@
+
 /**
  * Swarm damping, as a plain function with no dependency on the graph.
  *
@@ -54,19 +55,19 @@ export function clusterSwarms(
   );
   const parent = sorted.map((_, i) => i);
   const find = (i: number): number => {
-    while (parent[i] !== i) {
-      parent[i] = parent[parent[i]!]!;
-      i = parent[i]!;
-    }
-    return i;
+    const p = parent[i];
+    return p === undefined || p === i ? i : find(p);
   };
 
   for (let i = 0; i < sorted.length; i++) {
+    const a = sorted[i];
+    if (!a) continue;
     for (let j = i + 1; j < sorted.length; j++) {
-      const gap =
-        Date.parse(sorted[j]!.createdAt) - Date.parse(sorted[i]!.createdAt);
+      const b = sorted[j];
+      if (!b) continue;
+      const gap = Date.parse(b.createdAt) - Date.parse(a.createdAt);
       if (gap > options.windowMs) break; // sorted, so nothing later is closer
-      if (similarity(sorted[i]!.text, sorted[j]!.text) >= options.minSimilarity)
+      if (similarity(a.text, b.text) >= options.minSimilarity)
         parent[find(j)] = find(i);
     }
   }
@@ -74,7 +75,9 @@ export function clusterSwarms(
   const groups = new Map<number, string[]>();
   sorted.forEach((item, i) => {
     const root = find(i);
-    groups.set(root, [...(groups.get(root) ?? []), item.id]);
+    const group = groups.get(root);
+    if (group) group.push(item.id);
+    else groups.set(root, [item.id]);
   });
   return [...groups.values()];
 }
