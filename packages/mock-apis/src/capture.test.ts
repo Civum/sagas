@@ -126,6 +126,131 @@ describe('transcripts of a recording (C3)', () => {
   });
 });
 
+describe("the routes the content layer's contributing screens call", () => {
+  const written = (over: Record<string, unknown> = {}) => ({
+    siteId: 'site-corner-shop',
+    contributorId: 'guest-abc',
+    text: 'Le magasin du coin.',
+    language: 'fr',
+    submission: 'submitted',
+    choices: {
+      rightToShare: true,
+      studentAccess: false,
+      public: 'later',
+      location: 'remove',
+      mentionsPeople: 'not_sure',
+    },
+    termsVersion: 'provisional-0.1',
+    createdAt: new Date().toISOString(),
+    ...over,
+  });
+  const postTo = (mock: ReturnType<typeof createCaptureMock>, path: string, body: unknown) =>
+    mock(
+      new Request(`http://mock${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  it('lists every fixture place as a map node, with a count of its records', async () => {
+    const nodes = (await (await call('/map/nodes')).json()) as {
+      siteId: string;
+      coordinates: [number, number];
+      recordCount: number;
+    }[];
+    const corner = nodes.find((n) => n.siteId === 'site-corner-shop');
+    expect(corner?.recordCount).toBeGreaterThan(0);
+    expect(corner?.coordinates).toHaveLength(2);
+    // Never a place's exact location: two decimal places at most.
+    for (const n of nodes) {
+      for (const c of n.coordinates) expect(Math.round(c * 100) / 100).toBe(c);
+    }
+    expect(nodes[0]).not.toHaveProperty('address');
+  });
+
+  it('keeps only the nodes inside a bounding box, and wants all four sides or none', async () => {
+    const all = (await (await call('/map/nodes')).json()) as unknown[];
+    const none = (await (
+      await call('/map/nodes?west=0&south=0&east=1&north=1')
+    ).json()) as unknown[];
+    expect(all.length).toBeGreaterThan(0);
+    expect(none).toEqual([]);
+    expect((await call('/map/nodes?west=0&south=0')).status).toBe(400);
+    expect((await call('/map/nodes?west=a&south=0&east=1&north=1')).status).toBe(400);
+  });
+
+  it("previews a place with at most two images, by id or by slug, and the images load", async () => {
+    const byId = (await (await call('/map/nodes/site-freight-depot/preview')).json()) as {
+      images: { url: string; alt: string }[];
+    };
+    expect(byId.images.length).toBeGreaterThan(0);
+    expect(byId.images.length).toBeLessThanOrEqual(2);
+    const image = await call(byId.images[0]!.url);
+    expect(image.status).toBe(200);
+    expect(image.headers.get('content-type')).toBe('image/svg+xml');
+    expect((await call('/map/nodes/freight-depot/preview')).status).toBe(200);
+    expect((await call('/map/nodes/nowhere/preview')).status).toBe(404);
+  });
+
+  it("gives a place's records without its address, and 404s for an unknown place", async () => {
+    const res = await call('/sites/corner-shop/records');
+    const body = (await res.json()) as { siteId: string; records: { images: unknown[] }[] };
+    expect(body.siteId).toBe('site-corner-shop');
+    expect(body).not.toHaveProperty('address');
+    expect(body.records.length).toBeGreaterThan(0);
+    expect(body.records.some((r) => r.images.length > 0)).toBe(true);
+    expect((await call('/sites/nowhere/records')).status).toBe(404);
+  });
+
+  it('gives one record by ?id= and a place\'s records by ?siteId=', async () => {
+    const list = (await (await call('/records?siteId=site-corner-shop')).json()) as { id: string }[];
+    expect(list.length).toBeGreaterThan(0);
+    expect((await call(`/records?id=${list[0]!.id}`)).status).toBe(200);
+    expect((await call('/records?id=nothing')).status).toBe(404);
+  });
+
+  it('takes records at /records/submit, and a translation clears a record from the waiting list', async () => {
+    const mock = createCaptureMock();
+    const created = await postTo(mock, '/records/submit', written());
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    const waiting = async () =>
+      ((await (await mock(new Request('http://mock/records/pending-translation?language=fr'))).json()) as {
+        id: string;
+      }[]).map((r) => r.id);
+    expect(await waiting()).toContain(id);
+
+    const translation = written({
+      text: 'The corner shop.',
+      language: 'en',
+      parent: { role: 'translation', recordId: id, method: 'human' },
+    });
+    expect((await postTo(mock, '/records/submit', translation)).status).toBe(201);
+    expect(await waiting()).not.toContain(id);
+  });
+
+  it('refuses English as a language to wait for, and a translation without a language', async () => {
+    expect((await call('/records/pending-translation?language=en')).status).toBe(400);
+    const res = await postJson(
+      '/records/submit',
+      written({ language: undefined, parent: { role: 'translation', recordId: 'x' } }),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it('puts the base path in front of image links', async () => {
+    const mock = createCaptureMock({ basePath: '/api/mock/capture' });
+    const preview = (await (
+      await mock(new Request('http://site/api/mock/capture/map/nodes/site-freight-depot/preview'))
+    ).json()) as { images: { url: string }[] };
+    const url = preview.images[0]!.url;
+    expect(url.startsWith('/api/mock/capture/media/')).toBe(true);
+    expect((await mock(new Request(`http://site${url}`))).status).toBe(200);
+  });
+});
+
 describe('mounting', () => {
   it('answers under a base path, the way the site mounts it', async () => {
     const mock = createCaptureMock({ basePath: '/api/mock/capture' });

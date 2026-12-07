@@ -41,6 +41,28 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-06 — the content layer's mock answers the contributing screens
+
+**Affects:** experience layer
+
+**What:** the content layer's mock in `packages/mock-apis` answers most of the routes that layer's
+contributing screens call: `GET /map/nodes` and a node's preview, `GET /sites/:idOrSlug/records`,
+`GET /records?id=` and `?siteId=`, `GET /records/pending-translation`, and `POST /records/submit`
+alongside `POST /records`. Images get a labelled placeholder at `GET /media/:key`, because the
+fixtures have no files. Every route now rounds a place's coordinates to about a kilometre, because a
+public route never gives a place's exact location. The guest routes aren't mocked. The shapes follow the
+content layer's first release. The table in
+`packages/mock-apis/README.md` lists each route.
+
+**Why:** the site's preview points at the mock until the real content API is hosted, and the
+mock was missing most of what those screens need.
+
+**You need to:**
+- *experience layer* — nothing. Image links start with the `basePath` you mount the mock at, and
+  the site already passes one.
+- *intelligence layer* — nothing.
+- *content layer* — nothing.
+
 ## 2026-12-06 — scoring rules can be marked pending
 
 **Affects:** intelligence layer

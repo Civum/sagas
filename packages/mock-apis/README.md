@@ -23,7 +23,26 @@ The story ids below come from the other two layers' backlogs: C numbers are in
 | `GET /sites?q=…` | Places whose name or other names contain the text. Never matches an address |
 | `GET /sites/:id` | One place, or 404 |
 
-None of the sites routes return an address. "Addresses stay private" below says why.
+The content layer's contributing screens also call the routes below, and the mock answers them in
+the shapes that layer's first release returns:
+
+| Route | What it does |
+| --- | --- |
+| `POST /records/submit` | The same as `POST /records`. Both answer 400 for a translation without a language |
+| `GET /records?id=…` | One record, or 404 |
+| `GET /records?siteId=…` | A place's records, newest first, without drafts |
+| `GET /records/pending-translation?language=…` | Written records that aren't in English and nobody has translated yet. The language is optional, and asking for `en` answers 400 |
+| `GET /sites/:idOrSlug/records` | A place's name and records, with each record's images, or 404 |
+| `GET /map/nodes?west=…&south=…&east=…&north=…` | Every place as a map node, with how many records it has. The bounding box is optional, all four sides or none |
+| `GET /map/nodes/:siteId/preview` | A place's name and at most two of its images, or 404 |
+| `GET /media/:key` | A labelled placeholder for any image a record names, because the fixtures have no files. Audio, video and documents answer 404 |
+
+None of the sites routes return an address. "Addresses stay private" below says why. The sponsor
+decided on 4 December that, for now, a public route returns a place's neighbourhood only, with no
+exact coordinates. Some fixture places sit at real addresses, so the mock rounds every place's
+coordinates to about a kilometre instead. The hosted API is meant to return the neighbourhood.
+
+The guest routes under `/users/guests` aren't mocked.
 
 It passes the same rules the real API has to pass: `src/capture.test.ts` runs
 `@sagas/fixtures/capture/rules` against it over HTTP.
