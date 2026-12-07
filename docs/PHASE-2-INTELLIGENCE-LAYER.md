@@ -516,7 +516,6 @@ named by their heading there.
 
 - **"How do you tell a good source from a bad one?"** The headline question
   for your layer.
-- **"How to tell silence from doubt."** What a pile of "don't know" should do.
 - **"Does a late dispute count for less?"** Periods, and whether time changes
   a dispute's weight.
 - **"How should a resolution be recorded?"** What a resolution points at, and

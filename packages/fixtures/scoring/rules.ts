@@ -1222,9 +1222,9 @@ export function runScoringRules(
         "judges a source by what it carries and who independently relies on it",
       );
 
-      // Prompted by: "How to tell silence from doubt"
-      // in docs/DESIGN-QUESTIONS.md.
-      // Open: \"don't know\" and \"don't care\" are routing signals, never doubt.
+      // Prompted by: "Asking for a passover is honest, because leaving is free"
+      // in docs/CLOSED-QUESTIONS.md, which closed "How to tell silence from doubt".
+      // Decided: \"don't know\" and \"don't care\" are routing signals, never doubt.
       it.todo("never treats a claim nobody reacted to as a doubted claim");
 
       // Prompted by: "How do claims compare across languages?"
@@ -1283,11 +1283,6 @@ export function runScoringRules(
       it.todo(
         "gives a correction from the same person no independent weight",
       );
-
-      // Prompted by: "Can a passover point at one detail?"
-      // in docs/DESIGN-QUESTIONS.md.
-      // Open: a detail-level \"sounds right\" overriding the whole-claim one.
-      it.todo("lets a reader agree with part of a claim and not the rest");
 
       // Prompted by: "Is there a state between visible and hidden?"
       // in docs/DESIGN-QUESTIONS.md.

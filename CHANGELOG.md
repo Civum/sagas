@@ -41,6 +41,24 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-06 — two passover questions closed
+
+**Affects:** intelligence layer, experience layer
+
+**What:** "Can a passover point at one detail?" and "How to tell silence from doubt" move from
+`docs/DESIGN-QUESTIONS.md` to `docs/CLOSED-QUESTIONS.md`, as "A passover is about the whole claim"
+and "Asking for a passover is honest, because leaving is free". The scoring rules lose the
+placeholder for a passover on part of a claim, and the placeholder about silence now points at
+the closed entry.
+
+**Why:** the sponsor decided both on 6 December, working out how passovers behave in explore mode.
+
+**You need to:**
+- *experience layer* — nothing. A passover is about the whole claim, and a reply shows the words
+  it points at.
+- *intelligence layer* — nothing.
+- *content layer* — nothing.
+
 ## 2026-12-06 — the fixtures have media files
 
 **Affects:** experience layer, content layer
