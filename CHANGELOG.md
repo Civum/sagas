@@ -41,6 +41,27 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-07 — the Hays places go by their descriptors
+
+**Affects:** experience layer
+
+**What:** the two Hays fixture places are named "Hays Shoe Repair" and "Hays Bakery" instead of
+"1114 Hays Street" and "1116 Hays Street". The slugs (`hays-1114`, `hays-1116`), the ids, the
+`aka` names and the private `address` stay as they were.
+
+**Why:** a place shows its descriptor and never its house number (sponsor, 4 December, answering
+the experience layer's naming question). Locals can find "Hays Bakery" and a stranger across the
+country can't. The sponsor said then that he'd rename the fixtures to match.
+
+**You need to:**
+- *experience layer* — sync from upstream. Two of your tests expect the old names:
+  `apps/web/src/app/page.test.tsx` searches for "1114 Hays Street" and "1116 Hays Street", and
+  `apps/web/src/app/api/sites/route.test.ts` expects them as names. Change both to the new names.
+  The `aka` searches ("the shoe repair", "the bakery") still work.
+- *intelligence layer* — nothing.
+- *content layer* — nothing. `apps/capture-web` keeps its own copy of these names in
+  `src/mocks/mapData.ts`, and it doesn't read the fixtures.
+
 ## 2026-12-06 — no agreement count on the page
 
 **Affects:** experience layer
