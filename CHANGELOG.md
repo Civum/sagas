@@ -41,6 +41,29 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-06 — scoring rules can be marked pending
+
+**Affects:** intelligence layer
+
+**What:** `runScoringRules` in `packages/fixtures/scoring/rules.ts` takes an optional third
+argument, `{ pending: [...] }`, a list of rule names your scorer doesn't pass yet. A pending rule
+still runs and is expected to fail, so it doesn't turn your checks red. When one starts passing, it
+fails on purpose with "(pending)" in its name, to tell you to take it off the list. A name that
+matches no rule fails as well, so a typo can't hide a rule. The focus summary lists pending rules
+separately, and doesn't count them toward an area's label until your scorer passes them.
+
+**Why:** the only way to keep the checks green with some rules failing was to skip the whole file,
+which also hid every rule that passes. With a pending list, the rest keep running and the list
+shows exactly what's left.
+
+**You need to:**
+- *intelligence layer* — if some rules fail, pass `{ pending: [...] }` with their names as the third
+  argument to `runScoringRules` in `apps/graph-api/src/scorer.test.ts`, and take out the
+  `describe.skip`. A name is the quoted title in `rules.ts`, without the prefix Vitest prints
+  before it.
+- *experience layer* — nothing.
+- *content layer* — nothing.
+
 ## 2026-12-02 — the content layer's second release is its final version
 
 **Affects:** content layer
