@@ -91,8 +91,8 @@ opening it to leaving it), `step` (where it falls in that visit, counting from 1
 (set when the reader walks back over it). The fixtures have a new `passover_undone` event, only the
 reader who left a passover can undo it, and an undone passover counts for nothing. The freight
 depot has one, so its states change. A site now has a `type`: `business`, `food`, `industry`,
-`transport`, `civic`, `outdoors`, `home`, `worship` or `other`. A site saved without one reads as
-`other`, and every fixture place has one. The scoring graph in `@sagas/fixtures/scoring` gains an
+`transport`, `civic`, `outdoors`, `home`, `worship` or `other`. It's optional, so a site without
+one still fits the contract, and you read a missing type as `other`. Every fixture place has one. The scoring graph in `@sagas/fixtures/scoring` gains an
 optional `siteLocation`, the place's true location, which only the scorer reads. The content
 layer's mock no longer returns a place's coordinates: every place and map node carries its
 `neighbourhood` and that neighbourhood's `bounds` instead, from the boundaries in
@@ -108,12 +108,13 @@ the place's true location, while a public route only ever gives the neighbourhoo
 - *experience layer* — when you save a passover, save its `sessionId` and `step`, and set
   `undoneAt` when the reader goes back over it rather than deleting the row. Leave undone passovers
   out of anything you count. Readers never see passover counts. If you read places from the
-  content layer's mock, position a marker from `bounds` instead of `coordinates`, and use `type`
-  for its icon.
+  content layer's mock, they have `neighbourhood` and `bounds` and no `coordinates`. M8 already
+  spaces markers inside a neighbourhood, so it needs nothing more. Use `type` for a marker's icon,
+  and `other` when it's missing.
 - *intelligence layer* — nothing. If you want to weigh a record by its distance from the place,
   read `siteLocation`. The graph only holds passovers that stand.
-- *content layer* — nothing. A place saved without a type reads as `other`. If you want a place's
-  type picked when it's created, send `type` with it.
+- *content layer* — nothing. A pull request on your fork stores a place's type and returns it.
+  Until it's merged, your places have no type, and readers treat that as `other`.
 
 ## 2026-12-06 — the content layer's mock answers the contributing screens
 

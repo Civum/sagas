@@ -93,9 +93,9 @@ describe('site types', () => {
     }
   });
 
-  it('reads a place saved without a type as "other"', () => {
+  it('accepts a place saved without a type, and refuses a type not on the list', () => {
     const { type: _type, ...untyped } = loadAllStates()[0]!.site;
-    expect(site.parse(untyped).type).toBe('other');
+    expect(site.safeParse(untyped).success).toBe(true);
     expect(site.safeParse({ ...untyped, type: 'castle' }).success).toBe(false);
   });
 });

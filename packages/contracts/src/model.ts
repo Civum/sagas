@@ -155,7 +155,8 @@ export type Confidence = z.infer<typeof confidence>;
 
 /**
  * What kind of place a site is, so a map marker can show an icon for it.
- * "other" is the default, so a site saved before types existed still parses.
+ * Optional, so every site written before types existed still fits: read a
+ * missing type as "other".
  */
 export const siteType = z.enum([
   'business',
@@ -175,7 +176,7 @@ export const site = z.object({
   id: z.string(),
   slug: z.string(),
   name: z.string(),
-  type: siteType.default('other'),
+  type: siteType.optional(),
   /**
    * What the community actually calls it. People rarely use a building's full
    * formal name, they use a nickname, and search has to find it either way.

@@ -58,6 +58,7 @@ const newSite = site.omit({ id: true, slug: true });
  */
 const shown = ({ address: _address, coordinates, ...rest }: Site) => ({
   ...rest,
+  type: rest.type ?? 'other',
   ...whereabouts(coordinates),
 });
 
@@ -256,7 +257,7 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
         .map((place) => ({
           siteId: place.id,
           name: place.name,
-          type: place.type,
+          type: place.type ?? 'other',
           ...whereabouts(place.coordinates),
           recordCount: recordsAt(place).length,
         }));
