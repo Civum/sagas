@@ -41,6 +41,26 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-08 — the capture mock answers the guest routes
+
+**Affects:** experience layer
+
+**What:** the content layer's mock in `packages/mock-apis/src/capture.ts` now answers the guest
+routes under `/users/guests` in the same shapes as the content layer's second release: start a
+guest, find it again by its token, log in with the token, complete the profile, rotate the token,
+end the session, and delete it. It keeps guests in memory like everything else it holds, and marks
+each one `fictional`.
+
+**Why:** the content layer's contributing screens start a guest profile before a record is handed
+over. Against the mock they stopped at "Could not start guest profile", because the mock didn't
+have those routes.
+
+**You need to:**
+- *experience layer* — nothing. Once you pull, adding a record through the content layer's screens
+  works against the mock.
+- *intelligence layer* — nothing.
+- *content layer* — nothing.
+
 ## 2026-12-07 — a score is its terms added up, in the guides
 
 **Affects:** intelligence layer
