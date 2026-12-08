@@ -41,6 +41,26 @@ it. This is the most useful field in the entry.
 
 ---
 
+## 2026-12-07 — a score is its terms added up, in the guides
+
+**Affects:** intelligence layer
+
+**What:** `docs/START-INTELLIGENCE-LAYER.md` and `docs/PHASE-2-INTELLIGENCE-LAYER.md` said how the
+terms combine was yours to decide. They now say you decide how to work out each term, and the score
+is the terms added up. `docs/DESIGN-QUESTIONS.md` adds one candidate answer under "How references
+get added": the person writing a claim highlights part of the text and picks a type, suggestions
+from `findReferences` show up for them to confirm, and the screen prompts them if the claim has no
+references. Which layer builds that screen is open.
+
+**Why:** the sponsor decided in November that a score is its terms added up, and the contract's
+comment on `claimScore` has said so since 2.7.2. The two guides still had the older wording. The
+reference candidate came up at the intelligence layer's meeting on 7 December.
+
+**You need to:**
+- *intelligence layer* — nothing. `findReferences` stays as it is.
+- *experience layer* — nothing.
+- *content layer* — nothing.
+
 ## 2026-12-07 — the Hays places go by their descriptors
 
 **Affects:** experience layer
