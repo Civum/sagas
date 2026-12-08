@@ -32,13 +32,14 @@ describe("isInBounds", () => {
 });
 
 describe("nodesToGeoJSON", () => {
-  it("keeps [longitude, latitude] order and carries the node's properties", () => {
-    const collection = nodesToGeoJSON([boise]);
+  it("draws each node at its pin and carries the node's properties", () => {
+    const shown: MapNode = { ...boise, bounds: [-116.21, 43.61, -116.2, 43.62] };
+    const collection = nodesToGeoJSON([shown]);
     expect(collection.type).toBe("FeatureCollection");
     expect(collection.features).toHaveLength(1);
 
     const [feature] = collection.features;
-    expect(feature?.geometry).toEqual({ type: "Point", coordinates: [-116.20331, 43.61533] });
+    expect(feature?.geometry).toEqual({ type: "Point", coordinates: pinOf(shown) });
     expect(feature?.properties).toEqual({
       siteId: "anduiza-hotel-fronton",
       name: "Anduiza Hotel and Fronton",
@@ -62,11 +63,13 @@ describe("pinOf", () => {
     recordCount: 1,
   });
 
-  it("uses the exact point when the server sends one", () => {
-    expect(pinOf(boise)).toEqual([-116.20331, 43.61533]);
+  it("never pins a place at its own coordinates", () => {
+    expect(pinOf(boise)).toBeUndefined();
+    const both = { ...shown("site-corner-shop"), coordinates: [-116.2, 43.615] as [number, number] };
+    expect(pinOf(both)).toEqual(pinOf(shown("site-corner-shop")));
   });
 
-  it("puts a place with only bounds inside them, in the same spot every time", () => {
+  it("puts a place inside its neighbourhood's bounds, in the same spot every time", () => {
     const pin = pinOf(shown("site-corner-shop"));
     expect(pin).toEqual(pinOf(shown("site-corner-shop")));
     const [lng, lat] = pin ?? [NaN, NaN];
@@ -80,10 +83,9 @@ describe("pinOf", () => {
     expect(pinOf(shown("site-corner-shop"))).not.toEqual(pinOf(shown("site-freight-depot")));
   });
 
-  it("leaves a place with neither off the map, and the hover never reads a missing point", () => {
+  it("leaves a place with no bounds off the map, and the hover never reads a missing point", () => {
     const nowhere: MapNode = { siteId: "x", name: "x", recordCount: 0 };
-    expect(pinOf(nowhere)).toBeUndefined();
-    expect(nodesToGeoJSON([nowhere, shown("site-corner-shop")]).features).toHaveLength(1);
+    expect(nodesToGeoJSON([nowhere, boise, shown("site-corner-shop")]).features).toHaveLength(1);
     expect(isInBounds(nowhere, aroundBoise)).toBe(false);
   });
 });

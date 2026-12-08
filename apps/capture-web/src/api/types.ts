@@ -26,9 +26,9 @@ export interface MapNode {
   siteId: Site["id"];
   name: Site["name"];
   /**
-   * The place's exact point. This API sends it today. The shared mock doesn't,
-   * because the sponsor decided on 4 December that a public route gives only a
-   * place's neighbourhood or its bounds, so read the pin with `pinOf`.
+   * The place's exact point. This API still sends it, but the sponsor decided on
+   * 4 December that a public route gives only a place's neighbourhood or its
+   * bounds. The map never pins from it: read the pin with `pinOf`.
    */
   coordinates?: Coordinates;
   /** The neighbourhood the place is in, or null outside the city's neighbourhoods. */

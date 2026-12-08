@@ -29,12 +29,22 @@ export function createMockClient({
     new Promise<T>((resolve) => setTimeout(() => resolve(value), delayMs));
 
   //Turns dummy place into a node
-  const toNode = (site: MockSite): MapNode => ({
-    siteId: site.siteId,
-    name: site.name,
-    coordinates: site.coordinates,
-    recordCount: site.records.length,
-  });
+  // The dummy places have no neighbourhoods, so each one gets the square of
+  // about a kilometre around it to pin inside, the same as the shared mock
+  // gives a place outside the city's neighbourhoods.
+  const toNode = (site: MockSite): MapNode => {
+    const [lng, lat] = site.coordinates;
+    const west = Math.floor(lng * 100) / 100;
+    const south = Math.floor(lat * 100) / 100;
+    return {
+      siteId: site.siteId,
+      name: site.name,
+      coordinates: site.coordinates,
+      neighbourhood: null,
+      bounds: [west, south, west + 0.01, south + 0.01],
+      recordCount: site.records.length,
+    };
+  };
 
   const find = (siteId: string) => sites.find((site) => site.siteId === siteId);
 

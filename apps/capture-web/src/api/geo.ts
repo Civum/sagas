@@ -19,9 +19,10 @@ import type { Bounds, MapNode } from "./types";
  * @returns - true if the place is inside the rectangle or on its edge.
  */
 export function isInBounds(node: MapNode, bounds: Bounds): boolean {
-  const pin = pinOf(node);
-  if (!pin) return false;
-  const [lng, lat] = pin;
+  // Only the in-browser dummy client filters this way, the way a server would.
+  // The map never pins from these coordinates; see `pinOf`.
+  if (!node.coordinates) return false;
+  const [lng, lat] = node.coordinates;
   return (
     lng >= bounds.west &&
     lng <= bounds.east &&
@@ -31,18 +32,20 @@ export function isInBounds(node: MapNode, bounds: Bounds): boolean {
 }
 
 /**
- * Where a place's pin goes: its exact point when the server sends one, and
- * otherwise a point inside its neighbourhood's bounds.
+ * Where a place's pin goes: a point inside its neighbourhood's bounds, never
+ * the place's own coordinates. The sponsor decided that the map never pins a
+ * place at its real location (18 November, the experience layer's M8).
  *
- * The point inside the bounds comes from the place's id, so it stays put between
- * loads and places in one neighbourhood don't sit on top of each other. It isn't
- * the place's location and says nothing about it.
+ * This is a placeholder. The point comes from the place's id, so it stays put
+ * between loads and says nothing about where the place is, but it isn't the
+ * even spacing inside the neighbourhood's shape that M8 asks for. That spacing
+ * depends on every place in the neighbourhood, so it has to come from the
+ * server, and this map should draw whatever position the server sends.
  *
  * @param node - The place to pin.
- * @returns [longitude, latitude], or undefined when the node has neither a point nor bounds.
+ * @returns [longitude, latitude], or undefined when the node has no bounds.
  */
 export function pinOf(node: MapNode): [number, number] | undefined {
-  if (node.coordinates) return [node.coordinates[0], node.coordinates[1]];
   if (!node.bounds) return undefined;
   const [west, south, east, north] = node.bounds;
   const [x, y] = spread(node.siteId);
@@ -90,8 +93,8 @@ export interface NodeFeatureCollection {
  * Nodes as a GeoJSON FeatureCollection, which is what a Mapbox source takes.
  *
  * Each point comes from `pinOf`. GeoJSON is longitude first, the same as the
- * contract, so there is nothing to convert. A node with no point and no bounds
- * is left off the map.
+ * contract, so there is nothing to convert. A node with no bounds is left off
+ * the map.
  *
  * @param nodes - The places to draw.
  * @returns A GeoJSON FeatureCollection with one Point feature per place, carrying its siteId, name and recordCount as properties.
