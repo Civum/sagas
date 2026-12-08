@@ -25,7 +25,16 @@ export interface Bounds {
 export interface MapNode {
   siteId: Site["id"];
   name: Site["name"];
-  coordinates: Coordinates;
+  /**
+   * The place's exact point. This API sends it today. The shared mock doesn't,
+   * because the sponsor decided on 4 December that a public route gives only a
+   * place's neighbourhood or its bounds, so read the pin with `pinOf`.
+   */
+  coordinates?: Coordinates;
+  /** The neighbourhood the place is in, or null outside the city's neighbourhoods. */
+  neighbourhood?: string | null;
+  /** That neighbourhood's bounds, as [west, south, east, north]. */
+  bounds?: [number, number, number, number];
   /** How many records are attached to this place. */
   recordCount: number;
 }

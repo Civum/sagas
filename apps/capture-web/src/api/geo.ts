@@ -19,13 +19,48 @@ import type { Bounds, MapNode } from "./types";
  * @returns - true if the place is inside the rectangle or on its edge.
  */
 export function isInBounds(node: MapNode, bounds: Bounds): boolean {
-  const [lng, lat] = node.coordinates;
+  const pin = pinOf(node);
+  if (!pin) return false;
+  const [lng, lat] = pin;
   return (
     lng >= bounds.west &&
     lng <= bounds.east &&
     lat >= bounds.south &&
     lat <= bounds.north
   );
+}
+
+/**
+ * Where a place's pin goes: its exact point when the server sends one, and
+ * otherwise a point inside its neighbourhood's bounds.
+ *
+ * The point inside the bounds comes from the place's id, so it stays put between
+ * loads and places in one neighbourhood don't sit on top of each other. It isn't
+ * the place's location and says nothing about it.
+ *
+ * @param node - The place to pin.
+ * @returns [longitude, latitude], or undefined when the node has neither a point nor bounds.
+ */
+export function pinOf(node: MapNode): [number, number] | undefined {
+  if (node.coordinates) return [node.coordinates[0], node.coordinates[1]];
+  if (!node.bounds) return undefined;
+  const [west, south, east, north] = node.bounds;
+  const [x, y] = spread(node.siteId);
+  // Kept a tenth of the way in from each edge, so a pin never sits on the boundary.
+  return [
+    west + (east - west) * (0.1 + 0.8 * x),
+    south + (north - south) * (0.1 + 0.8 * y),
+  ];
+}
+
+/** Two numbers from 0 to 1 that depend only on `id` (FNV-1a, split in two). */
+function spread(id: string): [number, number] {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    hash ^= id.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return [(hash & 0xffff) / 0xffff, (hash >>> 16) / 0xffff];
 }
 
 /** The properties each GeoJSON feature carries, read back on hover and click. */
@@ -54,8 +89,9 @@ export interface NodeFeatureCollection {
 /**
  * Nodes as a GeoJSON FeatureCollection, which is what a Mapbox source takes.
  *
- * Coordinates are passed through untouched: GeoJSON is longitude first, the
- * same as the contract, so there is nothing to convert.
+ * Each point comes from `pinOf`. GeoJSON is longitude first, the same as the
+ * contract, so there is nothing to convert. A node with no point and no bounds
+ * is left off the map.
  *
  * @param nodes - The places to draw.
  * @returns A GeoJSON FeatureCollection with one Point feature per place, carrying its siteId, name and recordCount as properties.
@@ -63,19 +99,22 @@ export interface NodeFeatureCollection {
 export function nodesToGeoJSON(nodes: MapNode[]): NodeFeatureCollection {
   return {
     type: "FeatureCollection",
-    features: nodes.map((node) => ({
-      type: "Feature",
-      id: node.siteId,
-      geometry: {
-        type: "Point",
-        coordinates: [node.coordinates[0], node.coordinates[1]],
-      },
-      properties: {
-        siteId: node.siteId,
-        name: node.name,
-        recordCount: node.recordCount,
-      },
-    })),
+    features: nodes.flatMap((node) => {
+      const pin = pinOf(node);
+      if (!pin) return [];
+      return [
+        {
+          type: "Feature" as const,
+          id: node.siteId,
+          geometry: { type: "Point" as const, coordinates: pin },
+          properties: {
+            siteId: node.siteId,
+            name: node.name,
+            recordCount: node.recordCount,
+          },
+        },
+      ];
+    }),
   };
 }
 

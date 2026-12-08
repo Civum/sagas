@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MapNode } from "./types";
-import { debounce, isInBounds, nodesToGeoJSON } from "./geo";
+import { debounce, isInBounds, nodesToGeoJSON, pinOf } from "./geo";
 
 const boise: MapNode = {
   siteId: "anduiza-hotel-fronton",
@@ -49,6 +49,42 @@ describe("nodesToGeoJSON", () => {
 
   it("returns an empty collection for no nodes", () => {
     expect(nodesToGeoJSON([]).features).toEqual([]);
+  });
+});
+
+describe("pinOf", () => {
+  const downtown: [number, number, number, number] = [-116.21, 43.61, -116.19, 43.62];
+  const shown = (siteId: string): MapNode => ({
+    siteId,
+    name: siteId,
+    neighbourhood: "Downtown Boise",
+    bounds: downtown,
+    recordCount: 1,
+  });
+
+  it("uses the exact point when the server sends one", () => {
+    expect(pinOf(boise)).toEqual([-116.20331, 43.61533]);
+  });
+
+  it("puts a place with only bounds inside them, in the same spot every time", () => {
+    const pin = pinOf(shown("site-corner-shop"));
+    expect(pin).toEqual(pinOf(shown("site-corner-shop")));
+    const [lng, lat] = pin ?? [NaN, NaN];
+    expect(lng).toBeGreaterThan(-116.21);
+    expect(lng).toBeLessThan(-116.19);
+    expect(lat).toBeGreaterThan(43.61);
+    expect(lat).toBeLessThan(43.62);
+  });
+
+  it("gives two places in one neighbourhood different spots", () => {
+    expect(pinOf(shown("site-corner-shop"))).not.toEqual(pinOf(shown("site-freight-depot")));
+  });
+
+  it("leaves a place with neither off the map, and the hover never reads a missing point", () => {
+    const nowhere: MapNode = { siteId: "x", name: "x", recordCount: 0 };
+    expect(pinOf(nowhere)).toBeUndefined();
+    expect(nodesToGeoJSON([nowhere, shown("site-corner-shop")]).features).toHaveLength(1);
+    expect(isInBounds(nowhere, aroundBoise)).toBe(false);
   });
 });
 

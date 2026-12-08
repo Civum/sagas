@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import type { SiteWithBundled } from "../api/siteApi";
 import type { Bounds, MapApi, MapNode } from "../api/types";
-import { debounce, nodesToGeoJSON } from "../api/geo";
+import { debounce, nodesToGeoJSON, pinOf } from "../api/geo";
 import { mapApi as defaultApi } from "../api/mapApi";
 import { createPreviewCache } from "../api/previewCache";
 import AddPlaceModal from "./AddPlaceModal";
@@ -119,9 +119,10 @@ export default function StoryMap({ api = defaultApi }: StoryMapProps) {
 
       const map = mapRef.current;
       const popup = popupRef.current;
-      if (map && popup) {
+      const pin = pinOf(node);
+      if (map && popup && pin) {
         popup
-          .setLngLat(node.coordinates)
+          .setLngLat(pin)
           .setDOMContent(buildPopupLoading(node.name))
           .addTo(map);
       }
@@ -328,8 +329,11 @@ export default function StoryMap({ api = defaultApi }: StoryMapProps) {
           const lngLat = marker.getLngLat();
           const draggedCoords: [number, number] = [lngLat.lng, lngLat.lat];
           setDroppedPin(draggedCoords);
+          // Only a place with an exact point can be near the pin. A place shown
+          // by its neighbourhood has no point to compare.
           const nearby = nodesRef.current.find(
             (n) =>
+              n.coordinates !== undefined &&
               Math.hypot(
                 n.coordinates[0] - draggedCoords[0],
                 n.coordinates[1] - draggedCoords[1],
@@ -346,6 +350,7 @@ export default function StoryMap({ api = defaultApi }: StoryMapProps) {
       setDroppedPin(coords);
       const nearby = nodesRef.current.find(
         (n) =>
+          n.coordinates !== undefined &&
           Math.hypot(
             n.coordinates[0] - coords[0],
             n.coordinates[1] - coords[1],
