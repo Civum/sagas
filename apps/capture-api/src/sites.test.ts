@@ -92,14 +92,19 @@ describe.skipIf(!base)("Sites API against a running server", () => {
       id: string;
       slug: string;
       name: string;
-      coordinates: [number, number];
       type?: string;
+      neighbourhood: string | null;
+      bounds: [number, number, number, number];
     };
     expect(data.id).toBeDefined();
     expect(data.type).toBe("transport");
     expect(data.slug).toContain("historic-freight-depot");
     expect(data.name).toBe("Historic Freight Depot");
-    expect(data.coordinates).toEqual([-116.215, 43.608]);
+    // A public route gives the neighbourhood and its bounds, never the true point or the address.
+    expect(data).not.toHaveProperty("coordinates");
+    expect(data).not.toHaveProperty("address");
+    const [west, south, east, north] = data.bounds;
+    expect(west <= -116.215 && -116.215 <= east && south <= 43.608 && 43.608 <= north).toBe(true);
 
     createdId = data.id;
     createdSlug = data.slug;

@@ -2,7 +2,8 @@ import express from "express";
 
 import type { BoundingBox, ParsedBounds } from "./mapBounds";
 import { pool } from "../db";
-import { boundsFilterMode, parseBounds } from "./mapBounds";
+import { overlaps, whereaboutsOf } from "../whereabouts";
+import { parseBounds } from "./mapBounds";
 
 export type { BoundingBox, ParsedBounds };
 export { parseBounds };
@@ -29,9 +30,12 @@ mapRouter.get("/health", (_req, res) => {
 });
 
 /**
- * Returns map nodes combining site locations (from `sites` via PostGIS) with
- * attached non-draft record counts (from `records`).
- * Optional bounding-box filter: `?west=&south=&east=&north=`.
+ * Returns map nodes: each place's neighbourhood and that neighbourhood's
+ * bounds, with its type and its count of non-draft records. Never its true
+ * point, which only scoring reads (sponsor, 4 December).
+ * Optional bounding-box filter: `?west=&south=&east=&north=`. It matches a
+ * place's neighbourhood bounds rather than its true point, so narrowing the box
+ * can't find where a place is.
  */
 mapRouter.get("/nodes", async (req, res) => {
   const parsedBounds = parseBounds(req.query);
@@ -40,53 +44,34 @@ mapRouter.get("/nodes", async (req, res) => {
     return;
   }
 
-  const selectColumns = `select s.id as "siteId",
+  const { rows } = await pool.query<Record<string, unknown>>(
+    `select s.id as "siteId",
             s.name,
+            s.type,
+            s.neighbourhood,
+            s.bounds,
             ST_X(s.location::geometry) as lng,
             ST_Y(s.location::geometry) as lat,
             count(r.id)::int as "recordCount"
        from sites s
        left join records r
          on (r.site_id = s.id::text or r.site_id = s.slug)
-        and r.submission <> 'draft'`;
-
-  const mode =
-    parsedBounds.kind === "bbox"
-      ? boundsFilterMode(parsedBounds.bounds)
-      : "world";
-
-  const whereClause =
-    mode === "geography"
-      ? "where s.location && ST_MakeEnvelope($1, $2, $3, $4, 4326)::geography"
-      : mode === "geometry"
-        ? "where s.location::geometry && ST_MakeEnvelope($1, $2, $3, $4, 4326)"
-        : "";
-
-  const params =
-    parsedBounds.kind === "bbox" && mode !== "world"
-      ? [
-          parsedBounds.bounds.west,
-          parsedBounds.bounds.south,
-          parsedBounds.bounds.east,
-          parsedBounds.bounds.north,
-        ]
-      : [];
-
-  const { rows } = await pool.query<Record<string, unknown>>(
-    `${selectColumns}
-      ${whereClause}
-      group by s.id, s.name, s.location
+        and r.submission <> 'draft'
+      group by s.id, s.name, s.type, s.neighbourhood, s.bounds, s.location
       order by s.name asc`,
-    params,
   );
 
+  const box = parsedBounds.kind === "bbox" ? parsedBounds.bounds : undefined;
   res.status(200).json(
-    rows.map((row) => ({
-      siteId: String(row.siteId),
-      name: String(row.name),
-      coordinates: [Number(row.lng), Number(row.lat)] as [number, number],
-      recordCount: Number(row.recordCount),
-    })),
+    rows
+      .map((row) => ({
+        siteId: String(row.siteId),
+        name: String(row.name),
+        type: typeof row.type === "string" ? row.type : "other",
+        ...whereaboutsOf(row),
+        recordCount: Number(row.recordCount),
+      }))
+      .filter((node) => !box || overlaps(node.bounds, box)),
   );
 });
 

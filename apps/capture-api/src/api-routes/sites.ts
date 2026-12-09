@@ -2,7 +2,9 @@ import express from "express";
 
 import type { Site } from "@sagas/contracts";
 import { site, siteType } from "@sagas/contracts";
+import type { Whereabouts } from "../whereabouts";
 import { pool } from "../db";
+import { whereabouts, whereaboutsOf } from "../whereabouts";
 
 const sitesRouter = express.Router();
 
@@ -17,17 +19,24 @@ const newSiteSchema = site.omit({ id: true, slug: true });
 const updateSiteSchema = site.omit({ id: true, slug: true }).partial();
 
 /**
- * Converts a database row into the canonical contract Site shape.
- * Coordinates are always GeoJSON order: [longitude, latitude].
+ * A place as any public route hands it out: its neighbourhood and that
+ * neighbourhood's bounds, with no address and no coordinates. The sponsor
+ * decided on 4 December that a public route never gives a place's exact
+ * location or street address. The true point stays in `location`, for scoring
+ * only. The contract's `site` still requires `address` and `coordinates`, so
+ * this is where the API knowingly differs from the contract, the same as the
+ * shared mock.
  */
-function toSite(row: Record<string, unknown>): Site {
+type PublicSite = Omit<Site, "address" | "coordinates"> & Whereabouts;
+
+/** Converts a database row into the public shape above. */
+function toSite(row: Record<string, unknown>): PublicSite {
   return {
     id: String(row.id),
     slug: String(row.slug),
     name: String(row.name),
     aka: Array.isArray(row.aka) ? row.aka.map(String) : [],
-    coordinates: [Number(row.lng), Number(row.lat)],
-    address: (row.address as string | null) ?? "",
+    ...whereaboutsOf(row),
     city: (row.city as string | null) ?? "Boise",
     coordinatePrecision: (row.coordinate_precision ?? "approximate") as "approximate" | "surveyed",
     // Optional in the contract: a place saved before types existed has none, and readers treat
@@ -91,7 +100,7 @@ sitesRouter.get("/", async (req, res) => {
       `select id, slug, name, aka,
               ST_X(location::geometry) as lng,
               ST_Y(location::geometry) as lat,
-              address, city, coordinate_precision, type, created_at, updated_at
+              address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at
          from sites
         where name ilike '%' || $1 || '%'
            or exists (select 1 from unnest(aka) a where a ilike '%' || $1 || '%')
@@ -106,7 +115,7 @@ sitesRouter.get("/", async (req, res) => {
     `select id, slug, name, aka,
             ST_X(location::geometry) as lng,
             ST_Y(location::geometry) as lat,
-            address, city, coordinate_precision, type, created_at, updated_at
+            address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at
        from sites
       order by name asc`,
   );
@@ -128,13 +137,13 @@ sitesRouter.get("/:idOrSlug", async (req, res) => {
     ? `select id, slug, name, aka,
               ST_X(location::geometry) as lng,
               ST_Y(location::geometry) as lat,
-              address, city, coordinate_precision, type, created_at, updated_at
+              address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at
          from sites
         where id = $1::uuid`
     : `select id, slug, name, aka,
               ST_X(location::geometry) as lng,
               ST_Y(location::geometry) as lat,
-              address, city, coordinate_precision, type, created_at, updated_at
+              address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at
          from sites
         where slug = $1`;
 
@@ -161,8 +170,8 @@ sitesRouter.get("/:idOrSlug/records", async (req, res) => {
 
   const isUuid = UUID_PATTERN.test(idOrSlug);
   const siteQuery = isUuid
-    ? `select id, slug, name, address from sites where id = $1::uuid`
-    : `select id, slug, name, address from sites where slug = $1`;
+    ? `select id, slug, name from sites where id = $1::uuid`
+    : `select id, slug, name from sites where slug = $1`;
 
   const siteResult = await pool.query<Record<string, unknown>>(siteQuery, [
     idOrSlug,
@@ -230,7 +239,7 @@ sitesRouter.get("/:idOrSlug/records", async (req, res) => {
   res.status(200).json({
     siteId,
     name: String(foundSite.name),
-    address: (foundSite.address as string | null) ?? "",
+    // No address, for the same reason as `toSite` above.
     records: recordsResult.rows.map((row) => ({
       id: String(row.id),
       text: (row.text as string | null) ?? undefined,
@@ -274,7 +283,7 @@ sitesRouter.post("/", async (req, res) => {
     `select id, slug, name, aka,
             ST_X(location::geometry) as lng,
             ST_Y(location::geometry) as lat,
-            address, city, coordinate_precision, type, created_at, updated_at
+            address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at
        from sites
       where (
               length(trim($1)) > 0
@@ -325,16 +334,30 @@ sitesRouter.post("/", async (req, res) => {
   const baseSlug = generateSlug(name);
   const slug = await getUniqueSlug(baseSlug);
 
+  // Stored with the true point, so public routes never have to read it.
+  const shown = whereabouts(coordinates);
   const { rows } = await pool.query<Record<string, unknown>>(
     `insert into sites
-       (slug, name, aka, location, address, city, coordinate_precision, type)
+       (slug, name, aka, location, address, city, coordinate_precision, type, neighbourhood, bounds)
      values
-       ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6, $7, $8, $9)
+       ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6, $7, $8, $9, $10, $11)
      returning id, slug, name, aka,
                ST_X(location::geometry) as lng,
                ST_Y(location::geometry) as lat,
-               address, city, coordinate_precision, type, created_at, updated_at`,
-    [slug, name, aka, lng, lat, address, city, coordinatePrecision, type ?? null],
+               address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at`,
+    [
+      slug,
+      name,
+      aka,
+      lng,
+      lat,
+      address,
+      city,
+      coordinatePrecision,
+      type ?? null,
+      shown.neighbourhood,
+      shown.bounds,
+    ],
   );
 
   const created = rows[0];
@@ -407,12 +430,14 @@ const handleUpdate = async (req: express.Request, res: express.Response) => {
             city = $7,
             coordinate_precision = $8,
             type = $9,
+            neighbourhood = $11,
+            bounds = $12,
             updated_at = now()
       where id = $10::uuid
       returning id, slug, name, aka,
                 ST_X(location::geometry) as lng,
                 ST_Y(location::geometry) as lat,
-                address, city, coordinate_precision, type, created_at, updated_at`,
+                address, city, coordinate_precision, type, neighbourhood, bounds, created_at, updated_at`,
     [
       newName,
       newSlug,
@@ -424,6 +449,8 @@ const handleUpdate = async (req: express.Request, res: express.Response) => {
       newPrecision,
       newType,
       id,
+      whereabouts(newCoordinates).neighbourhood,
+      whereabouts(newCoordinates).bounds,
     ],
   );
 

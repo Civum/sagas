@@ -75,7 +75,7 @@ Health check for the map router.
 ---
 
 ### `GET /map/nodes`
-Returns map node summaries combining site coordinates from `sites` (PostGIS `geography(Point, 4326)`) with attached non-draft record counts from `records` (`submission <> 'draft'`).
+Returns map node summaries: each place's `neighbourhood` and that neighbourhood's `bounds` (`[west, south, east, north]`), its `type`, and its count of non-draft records from `records` (`submission <> 'draft'`). It never returns a place's exact `coordinates`, which only scoring reads. The bounding box matches a place's neighbourhood bounds. It never compares against the true point, so narrowing the box can't find where a place is.
 
 * **Query Parameters:** *(Does not use Zod; validated manually via `parseBounds`.)*
   | Parameter | Type | Required | Constraints | Description |
@@ -100,7 +100,9 @@ Returns map node summaries combining site coordinates from `sites` (PostGIS `geo
       {
         "siteId": "11111111-1111-4111-8111-111111111111",
         "name": "Anduiza Hotel and Fronton",
-        "coordinates": [-116.20331, 43.61533],
+        "type": "business",
+        "neighbourhood": "Downtown Boise",
+        "bounds": [-116.23581, 43.60383, -116.19275, 43.62345],
         "recordCount": 3
       }
     ]
@@ -137,7 +139,7 @@ Returns hover preview metadata for a single site node, including up to 2 servabl
 
 ## 3. Sites (`/sites`)
 
-Defined in [`src/api-routes/sites.ts`](src/api-routes/sites.ts), backed by [`migrations/014_sites.sql`](migrations/014_sites.sql) and modeled after `site` in `packages/contracts/src/model.ts`.
+Defined in [`src/api-routes/sites.ts`](src/api-routes/sites.ts), backed by [`migrations/014_sites.sql`](migrations/014_sites.sql) and [`migrations/017_site_neighbourhood.sql`](migrations/017_site_neighbourhood.sql), and modeled after `site` in `packages/contracts/src/model.ts`.
 
 ### `GET /sites/health`
 Health check for the sites router.
@@ -159,7 +161,7 @@ Lists all sites or searches places by `name` and nicknames (`aka`). Never search
   curl "http://localhost:3001/sites?q=Fronton"
   ```
 * **Responses:**
-  * `200 OK`: Array of `Site` objects ordered by `name asc`:
+  * `200 OK`: Array of public sites ordered by `name asc`. A public site is the contract's `site` without `address` and `coordinates`, with `neighbourhood` (`null` outside the city's neighbourhoods) and `bounds` in their place. `POST /sites` stores both, and the true point stays in the database for scoring:
     ```json
     [
       {
@@ -167,8 +169,8 @@ Lists all sites or searches places by `name` and nicknames (`aka`). Never search
         "slug": "anduiza-hotel-and-fronton",
         "name": "Anduiza Hotel and Fronton",
         "aka": ["The Fronton"],
-        "coordinates": [-116.20331, 43.61533],
-        "address": "620 W Grove St",
+        "neighbourhood": "Downtown Boise",
+        "bounds": [-116.23581, 43.60383, -116.19275, 43.62345],
         "city": "Boise",
         "coordinatePrecision": "approximate"
       }
@@ -185,7 +187,7 @@ Retrieves a single site by UUID or URL `slug`.
   |---|---|---|---|
   | `idOrSlug` | `string` | Required | Site UUID or `slug` |
 * **Responses:**
-  * `200 OK`: Single `Site` object
+  * `200 OK`: Single public site, the same shape as in `GET /sites`
   * `404 Not Found`: `{ "error": "Site not found." }`
 
 ---
@@ -204,7 +206,6 @@ Retrieves a site along with all records linked to it (`site_id = site.id::text o
     {
       "siteId": "11111111-1111-4111-8111-111111111111",
       "name": "Anduiza Hotel and Fronton",
-      "address": "620 W Grove St",
       "records": [
         {
           "id": "22222222-2222-4222-8222-222222222222",
@@ -265,15 +266,15 @@ Creates a new site or deduplicates/bundles into an existing site if the normaliz
     }'
   ```
 * **Responses:**
-  * `201 Created`: Newly created `Site` JSON with generated UUID `id` and unique `slug`.
-  * `200 OK`: Existing canonical `Site` JSON with `"bundled": true` when matched via address or 5m spatial proximity.
+  * `201 Created`: The new place as a public site (see `GET /sites`), with generated UUID `id` and unique `slug`. The API stores the request's `coordinates` and `address`, works the neighbourhood and bounds out from the coordinates and stores those too, and sends back neither the coordinates nor the address.
+  * `200 OK`: The existing place as a public site, with `"bundled": true`, when matched via address or 5m spatial proximity.
   * `400 Bad Request`: Zod `flatten()` error object (`{ "error": { "formErrors": [...], "fieldErrors": {...} } }`).
   * `500 Internal Server Error`: `{ "error": "Failed to create site." }`
 
 ---
 
 ### `PUT /sites/:id` & `PATCH /sites/:id`
-Updates mutable fields on an existing site. If `name` changes, regenerates a unique `slug`. If `coordinates` change, updates the PostGIS `location` point.
+Updates mutable fields on an existing site. If `name` changes, regenerates a unique `slug`. If `coordinates` change, updates the PostGIS `location` point and works the neighbourhood and bounds out again. Answers with the public site.
 
 * **Zod Schema:** `updateSiteSchema = site.omit({ id: true, slug: true }).partial()`
 * **Path Parameters:**
