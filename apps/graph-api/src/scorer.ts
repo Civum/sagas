@@ -11,6 +11,8 @@
  * because the people who wrote them chose their targets. Read those links
  * before you reach for the text.
  */
+import { dampedCount } from "./Swarm";
+import type { SwarmItem } from "./Swarm";
 
 import type {
   ClaimNode,
@@ -52,6 +54,16 @@ function evidenceIds(claims: ClaimNode[]): string[] {
   return [...new Set(claims.flatMap((claim) => claim.evidence.map((item) => item.recordId)))];
 }
 
+function weightedCount(claims: ClaimNode[]): number {
+  const items: SwarmItem[] = claims.map((claim) => ({
+     id: claim.id,
+     createdAt: claim.createdAt,
+     text: claim.text,
+  }));
+
+  return dampedCount(items, scorer.similarity);
+}
+
 export const scorer: Scorer = {
   similarity(_a: string, _b: string): number {
   
@@ -70,8 +82,14 @@ export const scorer: Scorer = {
   score(graph: ScoringGraph): ScoringResult {
     const claims = graph.claims.map((claim) => {
       const replies = repliesTo(graph, claim.id);
-      const support = replies.filter((reply) => reply.relation === "extension").length;
-      const disputes = replies.filter((reply) => reply.relation === "dispute").length;
+      const support = weightedCount(
+        replies.filter(
+           (reply) => reply.relation === "extension")
+     );
+     const disputes = weightedCount(
+        replies.filter(
+           (reply) => reply.relation === "dispute")
+     );
       const authoredClaims = graph.claims.filter((item) => item.contributorId === claim.contributorId);
       const corroboratedClaims = authoredClaims.filter((item) =>
         graph.claims.some(
@@ -95,11 +113,30 @@ export const scorer: Scorer = {
           ),
         );
         const detailTerms = [
-          term("content", "supporting_claims", relevant.filter((reply) => reply.relation === "extension").length * 0.1),
-          term("content", "disputing_claims", -relevant.filter((reply) => reply.relation === "dispute").length * 0.1),
-          term("content", "evidence_records", evidenceIds(relevant).length * 0.1),
-          term("behavior", "contributor_track_record", behaviorValue),
-        ];
+          term("content", "supporting_claims",
+             weightedCount(
+                relevant.filter(
+                   (reply) => reply.relation === "extension"
+                )
+             ) * 0.1
+          ),
+       
+          term("content", "disputing_claims",
+             -weightedCount(
+                relevant.filter(
+                   (reply) => reply.relation === "dispute"
+                )
+             ) * 0.1
+          ),
+       
+          term("content", "evidence_records",
+             evidenceIds(relevant).length * 0.1
+          ),
+       
+          term("behavior", "contributor_track_record",
+             behaviorValue
+          ),
+       ];
         return {
           detailId: id,
           excerpt,
