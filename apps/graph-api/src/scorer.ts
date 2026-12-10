@@ -61,11 +61,11 @@ function weightedCount(claims: ClaimNode[]): number {
      text: claim.text,
   }));
 
-  return dampedCount(items, scorer.similarity);
+  return dampedCount(items, (a, b) => scorer.similarity(a, b));
 }
 
 export const scorer: Scorer = {
-  similarity(_a: string, _b: string): number {
+  similarity(this: void, _a: string, _b: string): number {
   
     _a = _a.toLowerCase();
     _b = _b.toLowerCase();
@@ -73,7 +73,7 @@ export const scorer: Scorer = {
     const _aArray = _a.split(" ");
     const _bArray = _b.split(" ");
 
-    let sequenceCount = commonSequence(_aArray, _bArray, _aArray.length, _bArray.length)
+    const sequenceCount = commonSequence(_aArray, _bArray);
     return sequenceCount / Math.min(_aArray.length, _bArray.length);
     //throw new Error("not implemented");
 
@@ -90,14 +90,6 @@ export const scorer: Scorer = {
         replies.filter(
            (reply) => reply.relation === "dispute")
      );
-      const authoredClaims = graph.claims.filter((item) => item.contributorId === claim.contributorId);
-      const corroboratedClaims = authoredClaims.filter((item) =>
-        graph.claims.some(
-          (reply) => reply.target.claimId === item.id &&
-            reply.contributorId !== item.contributorId &&
-            reply.sourceRecordId !== item.sourceRecordId,
-        ),
-      ).length;
       const behaviorValue = trackRecord(graph, claim.contributorId) * 0.2;
       const claimTerms = [
         term("content", "supporting_claims", support * 0.1),
@@ -162,16 +154,21 @@ export const scorer: Scorer = {
 
  // Longest Common Sequence - comparing similar strings. Next step: character by character processing. Can give similarity points a boost if two
  // words are close enough (crossed / crosses) "crosses the roads" and "crossed the road." How can we determine they're the same? - use stemmer (what we'll do for now) / make own stemmer 
-function commonSequence(_a: string [], _b: string [], _aLen: number, _bLen: number) : number {
-  if(_aLen === 0 || _bLen === 0){
-    return 0; // no similarity between empty strings ykyky
+function commonSequence(a: string[], b: string[]): number {
+  const lengths = Array.from({ length: a.length + 1 }, () =>
+    Array<number>(b.length + 1).fill(0),
+  );
+
+  for (let i = 1; i <= a.length; i++) {
+    const previousRow = lengths[i - 1];
+    const currentRow = lengths[i];
+    if (!previousRow || !currentRow) throw new Error("Invalid sequence table");
+    for (let j = 1; j <= b.length; j++) {
+      currentRow[j] = a[i - 1] === b[j - 1]
+        ? (previousRow[j - 1] ?? 0) + 1
+        : Math.max(previousRow[j] ?? 0, currentRow[j - 1] ?? 0);
+    }
   }
 
-  if(_a[_aLen -1] === _b[_bLen-1]){
-    return 1 + commonSequence(_a, _b, _aLen-1, _bLen-1);
-  }
-  else {
-    return Math.max(commonSequence(_a, _b, _aLen, _bLen-1), commonSequence(_a, _b, _aLen-1, _bLen));
-  }
-
+  return lengths[a.length]?.[b.length] ?? 0;
 }
