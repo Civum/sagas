@@ -15,7 +15,40 @@ conflict on a later pull.
 
 - What works now, in a sentence a visitor would understand. (#pull request number, who)
 ```
-## 2026-12-1
+
+## 2026-12-11
+
+- On the preview, the footer links to the contributing screens at `/contribute`; the public site leaves them off, under a setting of their own, until the sponsor has reread the terms. (#114, Ema)
+
+## 2026-12-09
+
+- N6: The freight depot page renders across all four fixture moments. (#105, Canon)
+- N7: French claims keep their original words alongside labelled translations and disputes. (#105, Canon)
+- N8: Recordings show the transcript windows available and the parts still waiting. (#105, Canon)
+- N9: Link records show contributor-written previews and open the link in a new tab. (#105, Canon)
+
+## 2026-12-08
+
+- The content layer's contributing screens open inside the site at `/contribute`, and the places' records there show their real photos instead of placeholders. (#104, Ema)
+
+## 2026-12-07
+
+- M5 makes the searchable place list easier to reach on a phone and gives map pins touch feedback. (#101, Sam)
+- The map, list and place pages use Hays Shoe Repair and Hays Bakery, with numbered labels for places that share a public name. (#101, Sam)
+- Boise map and place requests reuse neighbourhood discovery for each loaded state. (#101, Sam)
+- The full app is online as a preview at https://sagas-app-preview.stanton-5e3.workers.dev, with fixture data only, and every merge to main publishes it again. (#93, Ema)
+- The preview also answers at https://test.sagasproject.org, the address the sponsor attached to it. (#35, Ema)
+
+## 2026-12-03
+
+- Choosing a pin or a place in the list opens that place's page, and Back to map returns to the same spot. (#89, Sam)
+- M6 draws Boise neighbourhood boundaries on the map and credits the City of Boise. (#90, Sam)
+- M7 fits the map to the archive pins and keeps navigation within the Boise area. (#90, Sam)
+- B2 suggests locations within Boise and returns from a narrative to the map position before the geographic search. (#90, Sam)
+- M8 places pins within their neighbourhoods and shows neighbourhood names in the list and narrative. (#90, Sam)
+- M3 and De13 give the map and list matching engraved icons, readable record labels and the Sagas palette. (#90, Sam)
+
+## 2026-12-01
 
 - N4–N5: Records link to their collections, and the narrative graph reading is documented. (#80, Canon)
 
