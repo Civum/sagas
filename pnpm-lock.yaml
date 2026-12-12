@@ -383,6 +383,9 @@ importers:
       react-dom:
         specifier: catalog:react19
         version: 19.0.0(react@19.0.0)
+      react-router:
+        specifier: 7.18.5
+        version: 7.18.5(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
     devDependencies:
       '@opennextjs/cloudflare':
         specifier: ^1.20.17
@@ -393,9 +396,6 @@ importers:
       '@sagas/prettier-config':
         specifier: workspace:*
         version: link:../../tooling/prettier
-      '@sagas/tailwind-config':
-        specifier: workspace:*
-        version: link:../../tooling/tailwind
       '@sagas/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/typescript
@@ -423,6 +423,9 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 3.4.19(tsx@4.23.12)(yaml@2.9.1)
+      tailwindcss-animate:
+        specifier: ^1.0.7
+        version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.12)(yaml@2.9.1))
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

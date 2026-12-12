@@ -34,7 +34,7 @@ below, and the table "Where the earlier stories went" says where each one went.
 
 ### P1 · The pipeline on GitHub Actions (Ema)
 
-**Workstream:** Platform. **Status:** Ready
+**Workstream:** Platform. **Status:** Done (#7).
 
 **Goal.** The checks that already exist run in the fork, block a merge when they
 fail, and are ready to deploy from.
@@ -75,8 +75,7 @@ proposal is approved.
 
 ### P3 · The landing page (Ema, Canon)
 
-**Workstream:** Platform, with the copy from Design (De2). **Status:** Ready to
-build. P2 is approved. Deploying waits for the copy to be approved.
+**Workstream:** Platform, with the copy from Design (De2). **Status:** Done (#12, #19, #22, #25).
 
 **Goal.** A small public page for Sagas, deployed by the team's own pipeline.
 
@@ -90,7 +89,7 @@ build. P2 is approved. Deploying waits for the copy to be approved.
 
 **Not in this story.** A sign-up form or a changelog section. Both come later.
 
-### Da1 · The read model against a local database
+### Da1 · The read model against a local database (Zane)
 
 **Workstream:** Data. **Status:** Ready
 
@@ -114,9 +113,9 @@ and nothing that calls it has to change.
 A5 now models sections from the shared contract and groups claims by source
 record.
 
-### Da2 · A seed script for any database
+### Da2 · A seed script for any database (Zane)
 
-**Workstream:** Data. **Status:** Later. Needs Da1.
+**Workstream:** Data. **Status:** Done (#45).
 
 **Goal.** Loading the fixtures into a database is one command, so moving to a
 hosted database later only means a new connection string.
@@ -138,7 +137,7 @@ reason.
 
 ### M1 · The map and the list(Sam)
 
-**Workstream:** Map and discovery. **Status:** Ready
+**Workstream:** Map and discovery. **Status:** Done (#56).
 
 **Goal.** Old stories B1 and B3 together: a real map with the fixture sites as
 pins, and a list view that has everything the map has.
@@ -148,7 +147,7 @@ Mapbox token.
 
 ### M2 · Search by name and by map area (Sam)
 
-**Workstream:** Map and discovery. **Status:** Later. Needs M1.
+**Workstream:** Map and discovery. **Status:** Done (#56, #89, #90).
 
 **Goal.** Somebody can find a site by typing part of its name, or by moving the
 map.
@@ -182,7 +181,7 @@ motion.
 
 ### N1 · The corner shop at t3 as a page (Canon)
 
-**Workstream:** Narrative page. **Status:** Ready.
+**Workstream:** Narrative page. **Status:** Done (#31).
 
 **Goal.** The site page from `PAGE-MODEL.md`, built in the app.
 
@@ -198,7 +197,7 @@ motion.
 
 ### N2 · A phrase opens the claims behind it (Canon)
 
-**Workstream:** Narrative page. **Status:** Ready.
+**Workstream:** Narrative page. **Status:** Done (#33).
 
 **Goal.** Selecting a phrase in a passage shows the claims it rests on.
 
@@ -211,7 +210,7 @@ motion.
 
 ### N3 · Step from t0 to t3 (Canon)
 
-**Workstream:** Narrative page. **Status:** Ready.
+**Workstream:** Narrative page. **Status:** Done (#33).
 
 **Goal.** Watch the page change as the site's history arrives.
 
@@ -221,7 +220,7 @@ live on `/dev`.
 
 ### De1 · Wireframes for the landing page and the map (Michael)
 
-**Workstream:** Design. **Status:** Ready
+**Workstream:** Design. **Status:** Done (#9).
 
 **Goal.** The other main screens, built on the page model.
 
@@ -238,7 +237,7 @@ live on `/dev`.
 
 ### De2 · Landing page copy (Michael)
 
-**Workstream:** Design. **Status:** Ready
+**Workstream:** Design. **Status:** Done (#9, #18, #24).
 
 **Goal.** The words on the landing page, ready for the sponsor to approve.
 
@@ -296,7 +295,7 @@ nobody runs out.
 
 ### P4 · Host the full app, free, and not on Vercel (Ema)
 
-**Workstream:** Platform. **Status:** Ready
+**Workstream:** Platform. **Status:** Done (#42, #66; results on #34).
 
 **Goal.** The full app, `apps/web`, needs a home that's free while it's being
 built, low-cost and sustainable for an open source project after that, and
@@ -326,7 +325,7 @@ page says what's new, with the copy approved the same way as before.
 
 ### P6 · An address for the full app (Ema)
 
-**Workstream:** Platform. **Status:** Ready. Decided 22 November.
+**Workstream:** Platform. **Status:** Done (#35).
 
 **Goal.** The sponsor chose the addresses. Your fork publishes the app to
 `test.sagasproject.org`, the preview, with fixture data only. `app.sagasproject.org`, the public
@@ -336,10 +335,9 @@ site, deploys from upstream (P12). The landing page stays at `sagasproject.org`.
 domain, so once the app runs from your fork on its `workers.dev` address, tag the sponsor in the
 questions issue and he attaches the subdomain to your Worker.
 
-### P7 · Publish the full app, and decide on staging
+### P7 · Publish the full app, and decide on staging (Ema)
 
-**Workstream:** Platform. **Status:** Later. Needs the sponsor's agreement on
-P4.
+**Workstream:** Platform. **Status:** Done (#93, #102).
 
 **Goal.** Publish `apps/web` from the pipeline to `test.sagasproject.org` (P6),
 which search engines skip, using fixture data only. The staging question is
@@ -359,7 +357,7 @@ own token there, and you keep using yours.
 
 ### P8 · Keep the hosted database awake (Ema)
 
-**Workstream:** Platform. **Status:** Ready once you have database access.
+**Workstream:** Platform. **Status:** Done (#74).
 
 **Goal.** A free Supabase project pauses after a week with no activity, and between semesters or
 in a quiet week, nobody would notice until the site stopped loading. Write a small scheduled job
@@ -373,10 +371,9 @@ what it does and how to turn it off.
 **Not in this story.** Anything else to do with keeping the database up, like backups or
 monitoring.
 
-### P9 · Bring the contributing screens into the site
+### P9 · Bring the contributing screens into the site (Ema)
 
-**Workstream:** Platform. **Status:** Ready once the content layer's release pull request is open
-(Wednesday 2 December). Added 18 November.
+**Workstream:** Platform. **Status:** Done (#104).
 
 **Goal.** The live site is one app, so the content layer's screens for handing something over
 (`apps/capture-web`, React with Vite and `react-router`) need to open inside `apps/web`. The
@@ -450,9 +447,10 @@ on it.
 
 **Not in this story.** Changing their screens. A guide to the rest of the site.
 
-### P12 · Deploy the landing page and the app from upstream
+### P12 · Deploy the landing page and the app from upstream (Ema)
 
-**Workstream:** Platform. **Status:** Later. Needs P7. Added 22 November.
+**Workstream:** Platform. **Status:** Ready. The workflows are in the fork (#107) and go upstream
+with release 2; the first deploy from upstream is tracked in #106.
 
 **Goal.** Your fork belongs to your course and its deploy key ends with the semester, so the public
 site has to deploy from `Civum/sagas` before you finish. Your fork keeps deploying
@@ -492,7 +490,7 @@ S3 API the code already uses, so the `S3_` settings in `.env.example` work with 
 **Not in this story.** Real records: the production bucket, `sagas-media`, is the sponsor's.
 Processing files after upload. The content layer's own upload screens, beyond what P9 brings in.
 
-### Da8 · A schema for what the site saves
+### Da8 · A schema for what the site saves (Zane)
 
 **Workstream:** Data. **Status:** Ready. Replaces Da3.
 
@@ -542,10 +540,10 @@ on its own too.
 **Done when** it works with the back button, and a shared link opens the
 right site.
 
-### Da4 · The hosted database, when the app needs one
+### Da4 · The hosted database, when the app needs one (Ema)
 
-**Workstream:** Data, with Platform. **Status:** Later. Starts when the app
-needs it.
+**Workstream:** Data, with Platform. **Status:** Done (#93). The hosted database holds the
+fixtures, loaded with Da2's seed, and the preview reads it.
 
 **Goal.** Da1 puts the read model on a local database. When the published app
 needs a hosted one, connect it to the project's hosted Postgres, which exists
@@ -558,10 +556,9 @@ time.
 
 **Not in this story.** Any real record.
 
-### M4 · A pin opens its site
+### M4 · A pin opens its site (Sam)
 
-**Workstream:** Map and discovery. **Status:** Ready, and next (12 November): today every pin and
-every place in the list opens a page that doesn't exist yet.
+**Workstream:** Map and discovery. **Status:** Done (#89).
 
 **Goal.** M1, from sprint one, is the map story to start with. It works with
 your own free Mapbox token, as `SETUP.md` describes, and without one. After
@@ -571,7 +568,7 @@ back to the same spot on the map.
 **Done when** it works for every fixture site with a mouse, a keyboard and a
 phone.
 
-### M5 · The map on a phone
+### M5 · The map on a phone (Sam)
 
 **Workstream:** Map and discovery. **Status:** Later. Needs M1.
 
@@ -605,7 +602,7 @@ it and treats it as open.
 
 ### N4 · Show where a record came from (Canon)
 
-**Workstream:** Narrative page. **Status:** Ready.
+**Workstream:** Narrative page. **Status:** Done (#80).
 
 **Goal.** The archivists said where a record came from is what matters most
 to them. On a narrative page, each record shows the profile that handed it
@@ -753,7 +750,7 @@ finish your current work.
 
 Some of these use the freight depot, which came with contract 2.4.0. Your fork has it.
 
-### M6 · Neighbourhood shapes on the map
+### M6 · Neighbourhood shapes on the map (Sam)
 
 **Workstream:** Map and discovery. **Status:** Ready. Needs M1. The boundary
 data is in `packages/fixtures/geo/`.
@@ -771,10 +768,9 @@ Mapbox token, like M1.
 **Not in this story.** Moving a place's pin into its neighbourhood, which is
 M8. The boundary data is in `packages/fixtures/geo/`.
 
-### M8 · Show each place inside its neighbourhood
+### M8 · Show each place inside its neighbourhood (Sam)
 
-**Workstream:** Map and discovery. **Status:** Ready. Added 18 November. Goes
-with M6 and De11.
+**Workstream:** Map and discovery. **Status:** Done (#90).
 
 **Goal.** For now, the map never puts a pin on a place's real coordinates. It
 shows each place inside the neighbourhood it's in, with the places in one
@@ -835,7 +831,7 @@ still open.
 
 ### N6 · The freight depot as a page (Canon)
 
-**Workstream:** Narrative page. **Status:** Ready.
+**Workstream:** Narrative page. **Status:** Done (#105).
 
 **Goal.** The freight depot (`packages/fixtures/fixtures/freight-depot/events.ts`)
 is the fixture with the most cases in it: a recording in French, translations
@@ -853,8 +849,7 @@ looks.
 
 ### N7 · A claim in another language, with its translations (Canon)
 
-**Workstream:** Narrative page. **Status:** Later. Needs N6 and contract
-2.6.0, which includes the change to how translations are stored.
+**Workstream:** Narrative page. **Status:** Done (#105).
 
 **Goal.** The project expects many of its readers to have family history in
 another language. A claim given in French shows its English translation, says
@@ -876,8 +871,7 @@ right.
 
 ### N8 · A recording transcribed one part at a time (Canon)
 
-**Workstream:** Narrative page. **Status:** Later. Needs N6 and contract
-2.6.0, which includes the change to how transcripts are stored.
+**Workstream:** Narrative page. **Status:** Done (#105).
 
 **Goal.** Contributors transcribe a long recording a piece at a time. The page
 shows which parts can be read, by their start and end times, and marks the
@@ -897,8 +891,7 @@ transcript.
 
 ### N9 · A link record and its preview (Canon)
 
-**Workstream:** Narrative page. **Status:** Later. Needs N6 and contract
-2.6.0.
+**Workstream:** Narrative page. **Status:** Done (#105).
 
 **Goal.** In contract 2.5.0 a link record carries a preview: a title and a
 short summary, both typed by the contributor. Sagas fetches nothing from the
@@ -917,9 +910,9 @@ checking whether the link still works.
 Added 12 November, after the sponsor saw the app running for the first time. Tag me on any of
 them in your issues.
 
-### M7 · Keep the map on Boise
+### M7 · Keep the map on Boise (Sam)
 
-**Workstream:** Map and discovery. **Status:** Ready. Needs M1.
+**Workstream:** Map and discovery. **Status:** Done (#90).
 
 **Goal.** The map opens fitted to the places. Today it opens so far out that
 every fixture site sits on one dot, and it can pan and zoom out past Idaho.
@@ -953,9 +946,9 @@ brand's colours and type, through your design tokens, so a change happens in one
 **Done when** the tokens carry the brand, the map and the pages use them, and the contrast still
 meets your accessibility rule.
 
-### R1 · Your first release
+### R1 · Your first release (Ema)
 
-**Workstream:** Platform. **Status:** Ready. The pull request is open by the end of Wednesday 2 December.
+**Workstream:** Platform. **Status:** Done (Civum/sagas#10).
 
 **Goal.** The site's code goes upstream as it is, so it's in one place with the other two layers'
 releases, and P12 can deploy `app.sagasproject.org` from upstream. `docs/WORKING-TOGETHER.md`
@@ -1125,7 +1118,7 @@ components.
 
 ### B1 · Mapbox map with the fixture sites as pins(Sam)
 
-**Status:** Ready
+**Status:** Done in M1 (#56) and M4 (#89).
 
 **Goal.** Replace the TODO in `src/features/map/MapView.tsx` with a real map.
 
@@ -1169,7 +1162,7 @@ is not part of this layer's work.
 
 ### B3 · The list view has everything the map has(Sam)
 
-**Status:** Ready
+**Status:** Done in M1 (#56).
 
 **Goal.** Somebody who cannot use the map loses nothing.
 
@@ -1297,21 +1290,47 @@ add it?
 **Done when:** mockups plus a page of reasoning, brought to a specification
 meeting. Stories to build it come out of that meeting.
 
-### Da10 · Each reader's passovers, for routing
+### Da10 · Save each reader's passovers
 
-**Workstream:** Data. **Status:** Ready.
+**Workstream:** Data. **Status:** Ready. Stretch. Needs contract 2.9.0.
 
-**Goal.** Routing needs to know what each person has passed over and how, and the fixture
-states only carry totals per claim. Give the data layer a way to read one profile's passovers at
-a site, as of a time.
+**Goal.** A passover is a reader's quick answer to a claim in explore mode: "sounds right", "don't
+know" or "don't care". Moving to the next claim answers one, going back undoes the last answer, and
+leaving explore mode records nothing. The site saves them in its own database, and this story adds
+the table and the two routes that write to it. Take the shape from `passover` in
+`packages/contracts/src/model.ts` (2.9.0) and don't write your own copy of it.
 
 **Done when:**
-- The read model returns a profile's passovers at a site as of a time: each with its claim, its kind
-  (`sounds_right`, `dont_know` or `dont_care`) and its time. It reads them from the fixture event
-  logs in `packages/fixtures/fixtures`, which have them, until the contract carries them.
-- A test checks it against a fixture site that has passovers from more than one person.
+- A migration in `apps/ui-api` adds a `passovers` table, with one column per field of the
+  contract's `passover`:
 
-**Not in this story.** Recording a new passover, which comes with the passover interaction.
+  | Column | Type | Notes |
+  | --- | --- | --- |
+  | `id` | `uuid` primary key | Made by the database |
+  | `claim_id` | `text not null` | The claim the reader answered |
+  | `contributor_id` | `text not null` | The reader's guest id |
+  | `kind` | `text not null` | `sounds_right`, `dont_know` or `dont_care`, with a check constraint |
+  | `session_id` | `text not null` | One visit to explore mode, from opening it to leaving it |
+  | `step` | `integer not null` | Where the answer falls in that visit, counting from 1, checked above 0 |
+  | `created_at` | `timestamptz not null` | Defaults to now |
+  | `undone_at` | `timestamptz` | Empty while the answer stands |
+
+  A unique constraint on `(session_id, step)` keeps two answers off one step. An answer given
+  after an undo takes the next step rather than reusing the old one.
+- `POST /passovers` takes `claimId`, `contributorId`, `kind`, `sessionId` and `step`, checks them
+  against the contract's `passover`, saves the row and answers 201 with it in the contract's shape.
+- `POST /passovers/:id/undo` sets `undone_at`. It answers 403 if the `contributorId` sent isn't
+  the reader who left it, and 409 if it isn't the last answer in its session (the highest step) or
+  is already undone. This semester, back undoes the last answer and nothing before it.
+- Nothing counts an undone answer, and no page shows a count of passovers to readers.
+- The read model returns one reader's standing passovers, which is what D3 reads.
+- `contributorId` is the reader's guest id from the content layer's guest profile
+  (`POST /users/guests`). Until that API is hosted, use an id the site makes on the first visit and
+  keeps in the browser.
+- Tests cover a save, an undo, an undo by someone else, an undo of an older answer, and a second
+  undo in a row.
+
+**Not in this story.** The explore screen itself (D2). Suggestion, which reads these rows later.
 
 ### Da11 · A site as of any time
 
@@ -1336,7 +1355,7 @@ the same shape.
 
 ### Da12 · Mount the shared mocks (Ema)
 
-**Workstream:** Data. **Status:** Ready. Added 18 November, rewritten 22 November.
+**Workstream:** Data. **Status:** Done (#81).
 
 **Goal.** Your pages shouldn't wait on another layer. Upstream now has `packages/mock-apis`:
 stand-ins for the content layer's API and the intelligence layer's API, on the routes upstream
@@ -1359,43 +1378,66 @@ Those go upstream.
 ### D2 · Explore a place one claim at a time
 
 **Workstream:** Design, with Data. **Status:** Ready. It's a stretch goal, and your statement of
-work doesn't change. Revised 12 November with the sponsor's picture of it, so tag me on anything
-here you'd change.
+work doesn't change. Revised 6 December with the sponsor's design for the screen, so tag me on
+anything here you'd change.
 
-**Goal.** In explore mode, a reader meets one claim at a time from a site's story and decides what
-to do with it. The picture so far:
-- The claim sits in the middle of a circle. The references in its text (a date, a place, a person,
-  a record) stand out, each kind in its own colour, with a label or icon too, so colour isn't the
+**Goal.** In explore mode, a reader meets one claim at a time and decides what to do with it.
+Opening a claim or a record on a site's page opens explore mode there.
+
+**The screen.**
+- The claim sits in a circle in the middle. The references in its text (a date, a place, a person,
+  a record) stand out, each kind in its own colour with a label or icon too, so colour isn't the
   only cue.
-- The reader can extend the claim or dispute it. How those two look is the design challenge here:
-  find an artistic, conceptual way to show "I can add to this" and "I see it differently", rather
-  than two plain buttons.
-- The reader can move on to the next claim: dragging on a phone, a carousel or arrows on a wider
-  screen. Tell the reader which one works where they are.
-- Moving on opens a passover screen: the reader picks a reason ("sounds right", "don't know" or
-  "don't care"), goes back to the claim, or leaves explore mode. If they close the app or leave
-  without choosing, nothing is recorded.
+- When the claim replies to another, the words it points at sit below it in lighter text, cut
+  short with an ellipsis if they're long: Disputing "around 1950", or Extending "the owner,
+  Mr. Ferris". A reply to a whole claim says Disputing the whole claim.
+- The actions sit around the bottom of the circle, left to right: dispute, then extend. When the
+  claim has a dispute, resolve sits between them.
+- Each action is a compact symbol with no word beside it. A tooltip says what it does, on hover
+  with a mouse and on a long press on a phone, and each symbol has an accessible name for screen
+  readers. Suggested tooltips: "Dispute: say what you think is wrong, and why", "Extend: add
+  something you know", "Resolve: say what settles the dispute". Which symbols to use is yours to
+  design.
+- Readers never see passover counts or scores.
+
+**Moving on.**
+- On a phone the reader swipes the claim aside, and on a wider screen a carousel arrow moves it.
+  Tell the reader which one works where they are.
+- When the claim is about halfway into the margin, the three answers appear beside it, top to
+  bottom: "sounds right", "don't know", "don't care". The reader picks one and the next claim comes
+  in. Let go before picking and the claim comes back.
+- Going back (swiping the other way, or the left arrow) brings the last claim back and undoes its
+  answer. This semester that's one step: back undoes the last answer and nothing before it.
+- Leaving explore mode, or closing the page, records nothing.
+- When there are no claims left, tell the reader they've cleared this batch, the way a dating app
+  says there's nobody new.
+
+**When there's nothing to explore.** A record or a place with no claims says so, and shows an add
+card: slightly transparent, a plus in the middle, a grey border on hover.
+
+**Where the actions go.** Dispute, extend, resolve and the add card open the writing page, with
+what they act on in the address: `/write?site=<slug>&claim=<claimId>&as=dispute`, `extend` or
+`resolve`, or `/write?site=<slug>&record=<recordId>` from the add card. Who builds that page isn't
+settled. Until it exists, the links can lead to an empty page.
+
+**Saving.** Each answer is a passover in the contract's `passover` shape (2.9.0): its claim, the
+reader, the kind, the session (one visit to explore mode, counting steps from 1) and the step.
+Going back sets `undoneAt`. Da10 saves them, and until it does, keep them for the visit.
 
 For now the next claim can come in a simple order, like the order the claims were made. Choosing
 it well is D3.
 
 **Done when:**
-- From a site's page, a reader can switch to explore mode and move through its claims, from the
-  fixture data.
-- Each claim shows its text with its references marked, what it points at, and ways to extend,
-  dispute and move on.
-- Moving on asks for a reason, and only a chosen reason becomes a passover, in the contract's
-  `passover` shape. Passovers last for the visit; saving them for good comes with Da8's tables.
-- Extending or disputing opens a way to write the new claim, and the new claim always has a
-  target: the claim it answers (or a record), and the words in it that it points at. An extension
-  or a dispute without a target isn't valid. A dispute also needs the words that replace the ones
-  it points at, and a reason, because that's what the contract's `claim` holds.
-  Writing claims belongs to the intelligence layer, so this calls their endpoint; until it exists,
-  mock it.
+- Opening a claim or a record on a site's page opens explore mode there, from the fixture data,
+  and the reader can move through the site's claims.
+- Each claim shows as described above: its references marked, what it replies to, and the actions
+  as symbols with tooltips.
+- Only a picked answer becomes a passover, back undoes the last one, and leaving records nothing.
+- The end of the batch and the empty states show as described, and every action and the add card
+  open the writing page at the right address.
 
-**Not in this story.** Choosing the next claim from someone's passovers (D3). Showing anyone
-else's passovers, counts or scores. The fixtures have few references, so ask in the questions
-issue if you need more to design with.
+**Not in this story.** Choosing the next claim from someone's passovers (D3). The writing page
+itself. Saving passovers for good (Da10).
 
 ### D3 · Suggest what to read next, from what someone has already done
 
