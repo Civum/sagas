@@ -13,7 +13,7 @@ import { TranslationPanel } from './TranslationPanel';
  * disagree, how it's been rendered, and who said it. Replace the pieces one at
  * a time.
  */
-export function ClaimView({ claim, detailIds, records = [], contributors }: { claim: ClaimState; detailIds?: string[]; records?: SourceRecord[]; contributors?: Map<string, Contributor> }) {
+export function ClaimView({ claim, detailIds, records = [], contributors, shownDetailIds }: { claim: ClaimState; detailIds?: string[]; records?: SourceRecord[]; contributors?: Map<string, Contributor>; shownDetailIds?: ReadonlySet<string> }) {
   const text = claim.claim.awaitingTranslation
     ? claim.claim.sourceLanguageText ?? claim.claim.text
     : claim.translations.length > 0
@@ -23,7 +23,7 @@ export function ClaimView({ claim, detailIds, records = [], contributors }: { cl
   return (
     <article>
       {text !== undefined && <p>{highlightDetails(text, claim, detailIds)}</p>}
-      <DetailDisputes claim={claim} />
+      <DetailDisputes claim={claim} contributors={contributors} shownDetailIds={shownDetailIds} />
       <TranslationPanel claim={claim} contributors={contributors} />
       <ConfidenceIndicator claim={claim} />
       <RecordingCitation claim={claim} records={records} />

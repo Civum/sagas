@@ -1219,7 +1219,7 @@ record.
 
 ### C2 · Disputes on a detail
 
-**Status:** Later. Needs C1.
+**Status:** Done (Civum/sagas#18), by the sponsor after the hand-off.
 
 **Goal.** When somebody disputes one detail of a claim, the disagreement shows
 at that detail and the rest of the claim reads as undisputed.
