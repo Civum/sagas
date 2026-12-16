@@ -593,7 +593,8 @@ any place at any moment from t0 to t3, for example
   their support". Rendering each place at t3 from the fixtures on 16 December,
   the freight depot's page showed that line three times and Gaskell's lunch
   counter's once. It's the first thing to fix; C2 in the backlog says what the
-  component should show.
+  component should show. *Update, 16 December: the sponsor built it in
+  Civum/sagas#18.*
 - **Reported records and uploads still processing.** [#105] left both open,
   and the sponsor [decided them on #11][n6-answers] on 11 December. A record
   with a report that nobody has reviewed stays off the public place page until

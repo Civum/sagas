@@ -16,6 +16,10 @@ conflict on a later pull.
 - What works now, in a sentence a visitor would understand. (#pull request number, who)
 ```
 
+## 2026-12-16
+
+- C2: Where people disagree about part of a claim, the page shows every version side by side, with who gave it and why. It replaces a placeholder that showed on the public site. (Civum/sagas#18, the sponsor)
+
 ## 2026-12-12
 
 - The full app is public at https://app.sagasproject.org, deployed from `Civum/sagas` on every merge, with fixture data only. (#107, Ema)

@@ -11,11 +11,13 @@ export function PhraseClaims({
   claims,
   records = [],
   contributors,
+  shownDetailIds,
 }: {
   composition: Composition;
   claims: Map<string, ClaimState>;
   records?: SourceRecord[];
   contributors?: Map<string, Contributor>;
+  shownDetailIds?: ReadonlySet<string>;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
   const buttonRefs = useRef(new Map<number, HTMLButtonElement>());
@@ -63,7 +65,7 @@ export function PhraseClaims({
         className="space-y-3"
         hidden={!selectedSpan}
       >
-        {selectedSpan && <SelectedPhraseClaims span={selectedSpan} claims={claims} records={records} contributors={contributors} />}
+        {selectedSpan && <SelectedPhraseClaims span={selectedSpan} claims={claims} records={records} contributors={contributors} shownDetailIds={shownDetailIds} />}
         {selectedSpan && (
           <button
             type="button"
@@ -89,11 +91,13 @@ export function SelectedPhraseClaims({
   claims,
   records = [],
   contributors,
+  shownDetailIds,
 }: {
   span: Composition['spans'][number];
   claims: Map<string, ClaimState>;
   records?: SourceRecord[];
   contributors?: Map<string, Contributor>;
+  shownDetailIds?: ReadonlySet<string>;
 }) {
   const named = span.claimIds
     .map((claimId) => claims.get(claimId))
@@ -107,13 +111,14 @@ export function SelectedPhraseClaims({
         .sort((a, b) => b.weight - a.weight)
         .map((claim) => (
           <div key={claim.claim.id} data-claim-id={claim.claim.id}>
-            <ClaimView claim={claim} detailIds={span.detailIds} records={records} contributors={contributors} />
+            <ClaimView claim={claim} detailIds={span.detailIds} records={records} contributors={contributors} shownDetailIds={shownDetailIds} />
             <Extensions
               claim={claim}
               claims={claims}
               detailIds={span.detailIds}
               records={records}
               contributors={contributors}
+              shownDetailIds={shownDetailIds}
               ancestors={new Set([claim.claim.id])}
             />
           </div>
@@ -128,6 +133,7 @@ function Extensions({
   detailIds,
   records,
   contributors,
+  shownDetailIds,
   ancestors,
 }: {
   claim: ClaimState;
@@ -135,6 +141,7 @@ function Extensions({
   detailIds?: string[];
   records: SourceRecord[];
   contributors?: Map<string, Contributor>;
+  shownDetailIds?: ReadonlySet<string>;
   ancestors: Set<string>;
 }) {
   return claim.extensions.map((claimId) => {
@@ -142,13 +149,14 @@ function Extensions({
     if (!extension || ancestors.has(claimId)) return null;
     return (
       <div key={claimId} data-claim-id={claimId} className="ml-4 border-l-2 border-neutral-300 pl-3">
-        <ClaimView claim={extension} detailIds={detailIds} records={records} contributors={contributors} />
+        <ClaimView claim={extension} detailIds={detailIds} records={records} contributors={contributors} shownDetailIds={shownDetailIds} />
         <Extensions
           claim={extension}
           claims={claims}
           detailIds={detailIds}
           records={records}
           contributors={contributors}
+          shownDetailIds={shownDetailIds}
           ancestors={new Set([...ancestors, claimId])}
         />
       </div>

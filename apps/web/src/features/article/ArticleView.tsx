@@ -11,19 +11,9 @@ import type {
 
 import { SiteHeader } from "../site/SiteHeader";
 import { ClaimView } from "./ClaimView";
+import { contributorName } from "./contributorName";
+import { DetailReadings } from "./DetailDisputes";
 import { PhraseClaims } from "./PhraseClaims";
-
-function contributorName(
-  contributor: Contributor | undefined,
-  contributorId: string,
-): string {
-  if (!contributor) return `contributor ${contributorId}`;
-
-  const name = contributor.displayName;
-  return contributor.fictional && !name.endsWith("(invented)")
-    ? `${name} (invented)`
-    : name;
-}
 
 function recordName(record: SourceRecord): string {
   const mediaKinds = record.media.map((media) => media.kind).join(", ");
@@ -127,6 +117,7 @@ function NarrativeSection({
             claims={claims}
             records={records}
             contributors={contributors}
+            shownDetailIds={new Set(details.keys())}
           />
           {claimAuthors.size > 0 && (
             <p className="text-xs text-neutral-600">
@@ -146,40 +137,11 @@ function NarrativeSection({
       )}
 
       {[...details.values()].map((status) => (
-        <aside
+        <DetailReadings
           key={status.detail.id}
-          aria-label={`Different readings of “${status.detail.excerpt.text}”`}
-          className="space-y-2 rounded border border-neutral-300 p-3"
-        >
-          <h3 className="text-sm font-medium">
-            Different readings of “{status.detail.excerpt.text}”
-          </h3>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {status.competingValues.map((reading) => {
-              // Contract 2.6.0: a dispute names the words that replace this detail in `to`.
-              const reason = status.disputes.find(
-                (dispute) => dispute.to?.text === reading.value,
-              )?.reasoning;
-              const names = reading.contributorIds
-                .map((id) => {
-                  const contributor = contributors.get(id);
-                  return contributorName(contributor, id);
-                })
-                .join(", ");
-
-              return (
-                <li
-                  key={reading.value}
-                  className="space-y-1 rounded bg-neutral-50 p-3"
-                >
-                  <p className="font-medium">{reading.value}</p>
-                  <p className="text-xs text-neutral-600">Given by {names}</p>
-                  {reason && <p className="text-sm">{reason}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
+          status={status}
+          contributors={contributors}
+        />
       ))}
     </section>
   );
