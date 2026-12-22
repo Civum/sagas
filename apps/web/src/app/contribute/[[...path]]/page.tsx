@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
 import { ContributeScreens } from '@/features/contribute/ContributeScreens';
+import { PreviewNotice } from '@/features/contribute/PreviewNotice';
 import { contributeEnabled } from '@/lib/contribute-setting';
-import { captureApi } from '@/lib/layer-addresses';
+import { captureApi, MOCK_CAPTURE_API } from '@/lib/layer-addresses';
 
 export const metadata = { title: 'Contribute · Sagas' };
 
@@ -17,14 +18,20 @@ export const metadata = { title: 'Contribute · Sagas' };
  * `layer-addresses.ts`, so this page doesn't load the mocks. It's read when the
  * request arrives, so the setting belongs to the deployment, not the build.
  *
- * It answers 404 unless `SAGAS_CONTRIBUTE` is on (`src/lib/contribute-setting.ts`):
- * the preview serves it, and the public site leaves it off until the sponsor
- * has reread the contributor terms (#11, 11 December).
+ * It answers 404 unless `SAGAS_CONTRIBUTE` is on (`src/lib/contribute-setting.ts`).
+ * While the screens' API is the mock, which keeps nothing, every screen starts
+ * with a notice that says so.
  */
 export default async function ContributePage() {
   // Waiting for the request first keeps the setting the deployment's, as on
   // `/dev`. Checked before it, the build would read it and save a 404.
   await connection();
   if (!contributeEnabled()) notFound();
-  return <ContributeScreens api={captureApi()} />;
+  const api = captureApi();
+  return (
+    <>
+      {api === MOCK_CAPTURE_API ? <PreviewNotice /> : null}
+      <ContributeScreens api={api} />
+    </>
+  );
 }

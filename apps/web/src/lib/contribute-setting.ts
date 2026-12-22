@@ -4,10 +4,9 @@
  *
  * `SAGAS_CONTRIBUTE=on` turns them on and `off` turns them off. Unset, they are
  * on in development and tests and off in a production build, so a deployment
- * that forgets the setting doesn't serve them. The preview sets it to `on` in
- * `wrangler.preview.jsonc`. The public site sets it to `off` in
- * `wrangler.public.jsonc` until the sponsor has reread the contributor terms
- * (#11, 11 December); turning it on there is that one line.
+ * that forgets the setting doesn't serve them. The preview and the public site
+ * both set it to `on`, in their Wrangler files. While `SAGAS_CAPTURE_API` is the
+ * mock, the page says that nothing is saved.
  *
  * It is separate from `SAGAS_DEV_SANDBOX`, which stays off on the public site,
  * so opening `/contribute` there never opens `/dev`.

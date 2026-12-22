@@ -23,4 +23,6 @@ async function handle(request: Request, { params }: { params: Promise<{ layer: s
   return Response.json({ error: `No mock called ${layer}.` }, { status: 404 });
 }
 
-export { handle as GET, handle as POST };
+// Every method the content layer's screens send: a profile is saved with PATCH,
+// a recording is sent with PUT.
+export { handle as DELETE, handle as GET, handle as PATCH, handle as POST, handle as PUT };

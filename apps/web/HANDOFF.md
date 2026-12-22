@@ -230,8 +230,8 @@ of competing readings.
 
 The public site, `https://app.sagasproject.org`, is its own Worker
 (`sagas-app`), deployed from `Civum/sagas` on every merge since 12 December. It
-shows the same fixture data, with `/dev` and `/contribute` off, and search
-engines skip it.
+shows the same fixture data, with `/dev` off, and search engines skip it.
+`/contribute` is on as a preview, with a notice that nothing is saved yet.
 
 The preview is a Cloudflare Worker deployed by
 `.github/workflows/deploy-app.yml` after CI passes on `main`. It uses fixture
@@ -350,9 +350,9 @@ Worker has a database secret.
   deletes it.
 - **P11 · A guide to the content layer's screens.** It had no owner and wasn't
   done. Instead, at the sponsor's request ([#11], 12 December), the preview's
-  footer links to `/contribute` ([#114]). On `app.sagasproject.org`,
-  `/contribute` stays off until he has reread the terms (`SAGAS_CONTRIBUTE` in
-  `wrangler.public.jsonc`).
+  footer links to `/contribute` ([#114]). The public site has had
+  the same link since 21 December. Both show a notice that nothing is saved,
+  because `SAGAS_CAPTURE_API` still points at the mock.
 
 ### Running the app and its tests
 
@@ -370,8 +370,8 @@ Worker has a database secret.
 
   The build needs the same `SAGAS_CONTRIBUTE` as the Wrangler file, because
   pages built ahead of time render the footer, and its link to `/contribute`,
-  during the build. For the public site's settings, build with
-  `SAGAS_CONTRIBUTE=off` and use `wrangler.public.jsonc` in both commands.
+  during the build. For the public site's settings, use
+  `wrangler.public.jsonc` in both commands.
   Every deploy runs this same build before it publishes.
 
 ### Deploying, checking and rolling back

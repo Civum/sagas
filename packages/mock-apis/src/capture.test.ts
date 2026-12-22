@@ -293,6 +293,60 @@ describe("the routes the content layer's contributing screens call", () => {
   });
 });
 
+describe('handing over a recording', () => {
+  const recording = {
+    siteId: 'site-corner-shop',
+    contributorId: 'guest-abc',
+    choices: {
+      rightToShare: true,
+      studentAccess: false,
+      public: 'later',
+      location: 'remove',
+      mentionsPeople: 'not_sure',
+    },
+    termsVersion: 'provisional-0.2',
+    originalFilename: 'recording.webm',
+    contentType: 'audio/webm;codecs=opus',
+    byteSize: 4,
+  };
+
+  it('takes the description, then the file, even when another copy of the mock answers', async () => {
+    const created = await postJson('/records/audio', recording);
+    expect(created.status).toBe(201);
+    const { recordId, mediaId } = (await created.json()) as { recordId: string; mediaId: string };
+
+    // `call` makes a new mock each time, as Workers may.
+    const sent = await call(`/records/audio/${mediaId}/file`, { method: 'PUT', body: 'test' });
+    expect(sent.status).toBe(200);
+    expect(await sent.json()).toEqual({
+      recordId,
+      mediaId,
+      processing: 'ready',
+      submission: 'submitted',
+    });
+  });
+
+  it('keeps nothing: the recording is not in the records afterwards', async () => {
+    const mock = createCaptureMock();
+    const ask = (path: string, init?: RequestInit) => mock(new Request(`http://mock${path}`, init));
+    const before = await (await ask('/records?siteId=site-corner-shop')).json();
+    const { recordId, mediaId } = (await (
+      await ask('/records/audio', { method: 'POST', body: JSON.stringify(recording) })
+    ).json()) as { recordId: string; mediaId: string };
+    await ask(`/records/audio/${mediaId}/file`, { method: 'PUT', body: 'test' });
+
+    expect(await (await ask('/records?siteId=site-corner-shop')).json()).toEqual(before);
+    expect((await ask(`/records/${recordId}`)).status).toBe(404);
+  });
+
+  it('refuses a file type or a size the real API refuses, and an id it never makes', async () => {
+    expect((await postJson('/records/audio', { ...recording, contentType: 'audio/wav' })).status).toBe(400);
+    expect((await postJson('/records/audio', { ...recording, byteSize: 0 })).status).toBe(400);
+    expect((await postJson('/records/audio', { ...recording, byteSize: 100 * 1024 * 1024 + 1 })).status).toBe(400);
+    expect((await call('/records/audio/nope/file', { method: 'PUT', body: 'test' })).status).toBe(404);
+  });
+});
+
 describe('fixture media', () => {
   it('serves a recording with its content type, and 404s for a file the fixtures lack', async () => {
     const key = (k: string) => `/media/${encodeURIComponent(k)}`;

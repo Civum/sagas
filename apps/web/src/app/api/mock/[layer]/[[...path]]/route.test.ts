@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { captureApi, graphApi } from '@/lib/layer-apis';
 
-import { GET, POST } from './route';
+import * as route from './route';
 
 // Calls the route the way Next.js does: the request, plus the `[layer]` part of its path.
 function call(address: string, init?: RequestInit): Promise<Response> {
   const url = new URL(address, 'http://localhost:3000');
   const layer = url.pathname.split('/')[3] ?? '';
-  const handler = init?.method === 'POST' ? POST : GET;
+  const handler = route[(init?.method ?? 'GET') as keyof typeof route];
   return handler(new Request(url, init), { params: Promise.resolve({ layer }) });
 }
 
@@ -46,6 +46,15 @@ describe('/api/mock', () => {
     const response = await call('/api/mock/graph/claims', { method: 'POST', body: 'not json' });
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: 'The body has to be JSON.' });
+  });
+
+  it("passes the methods the content layer's screens use to save a profile and send a recording", async () => {
+    const profile = await call('/api/mock/capture/users/guests/nobody', { method: 'PATCH', body: '{}' });
+    expect(profile.status).toBe(404);
+    expect(await profile.json()).toEqual({ error: 'Guest user not found.' });
+
+    const file = `/api/mock/capture/records/audio/${crypto.randomUUID()}/file`;
+    expect((await call(file, { method: 'PUT', body: 'test' })).status).toBe(200);
   });
 
   it('answers 404 for a layer that has no mock', async () => {

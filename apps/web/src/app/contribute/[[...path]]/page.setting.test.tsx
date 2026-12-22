@@ -1,4 +1,5 @@
 import type * as NextServer from 'next/server';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Records whether a request got as far as the content layer's screens. A
@@ -47,7 +48,7 @@ describe('/contribute with SAGAS_CONTRIBUTE', () => {
     vi.unstubAllEnvs();
   });
 
-  it('answers 404 when the setting is off, as on the public site', async () => {
+  it('answers 404 when the setting is off', async () => {
     vi.stubEnv('SAGAS_CONTRIBUTE', 'off');
 
     expect(await refusal(requestContributePage())).toMatch(/404/);
@@ -67,11 +68,29 @@ describe('/contribute with SAGAS_CONTRIBUTE', () => {
     expect(await refusal(requestContributePage())).toMatch(/404/);
   });
 
-  it('shows the content layer\'s screens when the setting is on, as on the preview', async () => {
+  it('shows the content layer\'s screens when the setting is on', async () => {
     vi.stubEnv('SAGAS_CONTRIBUTE', 'on');
     vi.stubEnv('NODE_ENV', 'production');
 
     expect(await refusal(requestContributePage())).toBe('rendered');
     expect(loaded.screens).toBe(true);
+  });
+
+  it('says nothing is saved while the screens use the mock', async () => {
+    vi.stubEnv('SAGAS_CONTRIBUTE', 'on');
+    vi.stubEnv('SAGAS_CAPTURE_API', undefined);
+
+    const html = renderToStaticMarkup(await requestContributePage());
+    expect(html).toContain('nothing you add is saved yet');
+    expect(html.indexOf('nothing you add is saved yet')).toBeLessThan(html.indexOf('screens'));
+  });
+
+  it('drops the notice once the screens use a real API', async () => {
+    vi.stubEnv('SAGAS_CONTRIBUTE', 'on');
+    vi.stubEnv('SAGAS_CAPTURE_API', 'https://capture.example.org');
+
+    const html = renderToStaticMarkup(await requestContributePage());
+    expect(html).toContain('data-api="https://capture.example.org"');
+    expect(html).not.toContain('nothing you add is saved yet');
   });
 });
