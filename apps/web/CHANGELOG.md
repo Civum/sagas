@@ -16,6 +16,11 @@ conflict on a later pull.
 - What works now, in a sentence a visitor would understand. (#pull request number, who)
 ```
 
+## 2026-12-21
+
+- The contributing screens are on the public site as a preview, linked in the footer. A notice on every screen says the places are invented and nothing is saved yet. (the sponsor)
+- In the preview, saving a recording and editing a profile no longer fail. Neither is kept. (the sponsor)
+
 ## 2026-12-16
 
 - C2: Where people disagree about part of a claim, the page shows every version side by side, with who gave it and why. It replaces a placeholder that showed on the public site. (Civum/sagas#18, the sponsor)

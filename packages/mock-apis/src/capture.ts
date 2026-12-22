@@ -21,11 +21,14 @@
  * does, so their screens can start a guest profile and hand over a record. A guest the mock makes is
  * marked `fictional`, since nothing made against a mock is real testimony.
  *
- * Not here yet: uploads and presigned URLs, the request queues (C7, C8) and coverage (C4).
+ * A recording is accepted the way the content layer's API accepts one, and then thrown away.
+ *
+ * Not here yet: photo and video uploads and presigned URLs, the request queues (C7, C8) and coverage (C4).
  */
-import { contributor, languageCode, newSourceRecord, site } from '@sagas/contracts';
+import { contributor, languageCode, newSourceRecord, recordChoices, site } from '@sagas/contracts';
 import type { Contributor, MediaRef, Site } from '@sagas/contracts';
 import { neighbourhoodAt, reduceToState, siteFixtures } from '@sagas/fixtures';
+import { z } from 'zod';
 
 import { json, readJson, Router } from './http';
 import type { Handler } from './http';
@@ -193,6 +196,25 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
     .on('POST', '/records', submit)
     // The content layer's API takes records here, and its screens send them here.
     .on('POST', '/records/submit', submit)
+
+    // A recording arrives in two requests: this describes the file, and the next one sends it.
+    .on('POST', '/records/audio', async (request) => {
+      const read = await readJson(request);
+      if (!read.ok) return read.response;
+      const parsed = newAudioRecord.safeParse(read.body);
+      if (!parsed.success) return json(400, { error: parsed.error.flatten() });
+      // One id for both, so the next request can be answered without remembering this one. On
+      // Workers the two may not reach the same copy of the mock.
+      const id = crypto.randomUUID();
+      return json(201, { recordId: id, mediaId: id });
+    })
+    // The file is never read or kept, so nobody's voice stays anywhere, and the recording isn't in
+    // the place's records afterwards.
+    .on('PUT', '/records/audio/:mediaId/file', (_request, { mediaId = '' }) =>
+      z.string().uuid().safeParse(mediaId).success
+        ? json(200, { recordId: mediaId, mediaId, processing: 'ready', submission: 'submitted' })
+        : json(404, { error: 'Audio file not found.' }),
+    )
 
     // Registered before `/records/:id`, so the word isn't read as an id.
     .on('GET', '/records/pending-translation', (_request, _params, url) => {
@@ -431,6 +453,25 @@ export function createCaptureMock(options: CaptureMockOptions = {}): Handler {
 
     .handler();
 }
+
+/** The largest recording the content layer's API takes, in bytes (100 MB). */
+const MAX_AUDIO_BYTES = 100 * 1024 * 1024;
+
+/** The body of `POST /records/audio`, with the limits the content layer's API sets. */
+const newAudioRecord = z.object({
+  siteId: z.string().trim().min(1),
+  contributorId: z.string().trim().min(1),
+  note: z.string().optional(),
+  language: languageCode.optional(),
+  capturedAt: z.string().optional(),
+  choices: recordChoices,
+  termsVersion: z.string().trim().min(1),
+  originalFilename: z.string().trim().min(1).max(255),
+  contentType: z
+    .string()
+    .regex(/^audio\/(webm|ogg|mp4|m4a|x-m4a|mpeg|mp3)\s*(;|$)/i, 'Unsupported audio format. Accepted formats: webm, ogg, mp4, m4a or mp3.'),
+  byteSize: z.number().int().positive().max(MAX_AUDIO_BYTES, 'Audio files can be at most 100 MB.'),
+});
 
 /** The most images a map preview shows, the same limit the content layer's API sets. */
 const MAX_PREVIEW_IMAGES = 2;

@@ -29,6 +29,8 @@ the shapes that layer's first release returns:
 | Route | What it does |
 | --- | --- |
 | `POST /records/submit` | The same as `POST /records`. Both answer 400 for a translation without a language |
+| `POST /records/audio` | Takes the description of a recording and answers with its ids |
+| `PUT /records/audio/:mediaId/file` | Takes the recording and throws it away, so it isn't in the place's records afterwards |
 | `GET /records?id=…` | One record, or 404 |
 | `GET /records?siteId=…` | A place's records, newest first, without drafts |
 | `GET /records/pending-translation?language=…` | Written records that aren't in English and nobody has translated yet. The language is optional, and asking for `en` answers 400 |
@@ -89,7 +91,7 @@ async function handle(request: Request, { params }: { params: Promise<{ layer: s
   return Response.json({ error: `No mock called ${layer}.` }, { status: 404 });
 }
 
-export { handle as GET, handle as POST };
+export { handle as DELETE, handle as GET, handle as PATCH, handle as POST, handle as PUT };
 ```
 
 Then read each API's address from a setting, and point it at the mock until that layer's release is
